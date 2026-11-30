@@ -45,7 +45,7 @@ def plan(spec: dict) -> dict:
     if a["domain"] not in t["domains"]:
         need = " or ".join(t["domains"])
         raise PlanError(f"{t['title']} needs a {need}; this structure is a {a['domain']}.")
-    if a["n_atoms"] < 2 and spec["task"] in ("vibrations", "neb") or (a["domain"] == "molecule" and a["n_atoms"] < 2 and spec["task"] == "md"):
+    if a["n_atoms"] < 2 and spec["task"] in ("vibrations", "neb", "conformers") or (a["domain"] == "molecule" and a["n_atoms"] < 2 and spec["task"] == "md"):
         raise PlanError(f"{t['title']} needs at least two atoms.")
     sys_cfg = spec.setdefault("system", {})
     if a["domain"] == "molecule":
@@ -98,4 +98,6 @@ def plan(spec: dict) -> dict:
             notes.append("SMILES builds an approximate 3D conformer: enable 'Relax first' (or run Relax beforehand) so strain energy does not spike the MD temperature.")
         elif spec["task"] == "singlepoint":
             notes.append("SMILES builds one approximate 3D conformer: run Relax first for minimum-energy comparisons, charges, or dipoles.")
+    if spec["task"] == "conformers" and spec.get("params", {}).get("solvent") == "water":
+        notes.append("Water mode rescales gas-phase conformer minima with analytical OBC2 + GK-Dipole aqueous single-point solvation (best for drug-like organics; vacuum relaxation can over-fold zwitterions or flexible peptides).")
     return {"analysis": a, "model": model, "model_public": public, "decision": decision, "machine": m, "notes": notes}

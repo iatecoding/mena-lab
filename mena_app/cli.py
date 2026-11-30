@@ -1,7 +1,8 @@
 """`mena`: the command line. Flags are generated from catalog.py, so they always match the web page.
 
     mena relax structure.cif --fmax 0.01            mena md water.xyz --temperature 330 --steps 5000
-    mena phonons si --supercell 3                    mena neb nh3_up nh3_down
+    mena conformers smiles:CCCC --solvent water      mena phonons si --supercell 3
+    mena neb nh3_up nh3_down                         mena extopt setup | serve | run job.inp
     mena relax caffeine --dry-run                    show the plan (model, device, precision, time, memory) and stop
     mena run job.json                                a saved job (from --export json or the web page)
     mena webapp                                      the local web application (alias: mena ui)
@@ -22,7 +23,7 @@ from pathlib import Path
 from mena_app import __version__, catalog, export, models, structures, validation
 from mena_app.cli_out import Printer
 
-ALIASES = {"sp": "singlepoint", "vib": "vibrations"}
+ALIASES = {"sp": "singlepoint", "vib": "vibrations", "conf": "conformers"}
 
 
 def _add_param(ap, p: dict) -> None:
@@ -81,6 +82,12 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("calibrate", help="measure speed and memory on this computer (about two minutes)")
     c.add_argument("--model", default=None, help="model id (default: top installed model per domain and backend)")
     sub.add_parser("doctor", help="check the installation")
+    try:
+        from mena_app import extopt as _extopt
+    except ImportError:
+        _extopt = None
+    if _extopt is not None:
+        _extopt.add_extopt_subparser(sub)
     return ap
 
 
@@ -265,6 +272,9 @@ def main(argv: list[str] | None = None) -> int:
         if ns.cmd == "doctor":
             from mena_app.doctor import main as doc
             return doc()
+        if ns.cmd == "extopt":
+            from mena_app import extopt as _extopt
+            return _extopt.run_extopt_cli(ns)
         return cmd_task(ns)
     except (structures.StructureError, validation.ValidationError, models.ModelError) as exc:
         print(f"mena: {exc}", file=sys.stderr)

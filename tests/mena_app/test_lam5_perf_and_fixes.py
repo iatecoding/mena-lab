@@ -143,7 +143,7 @@ def test_benchmarks_json_lam6_leaderboard_and_speed():
     assert len(b["headline"]) == 4
     assert b["headline"][0]["value"] == "0.46"
     assert b["headline"][1]["value"] == "43.6"
-    assert b["headline"][2]["value"] == "0.874"
+    assert b["headline"][2]["value"] == "0.897"
     assert b["headline"][3]["value"] == "555.3k"
 
     # DynaMat leaderboard includes Mena-LAM-6 (lam6-v1) on RTX PRO 6000
@@ -153,21 +153,21 @@ def test_benchmarks_json_lam6_leaderboard_and_speed():
     assert dm_lam6["mem_gb"] == pytest.approx(0.456)
     assert dm_lam6["hours"] == pytest.approx(0.726)
     assert dm_lam6["cmds"] == pytest.approx(0.777)
-    assert dm_lam6["cps"] == pytest.approx(0.8739)
+    assert dm_lam6["cps"] == pytest.approx(0.8969)
 
-    # Dense diamond includes Mena-LAM-6 on M3 Max with CPS 0.8739
+    # Dense diamond includes Mena-LAM-6 on M3 Max with CPS 0.8969
     di_lam6 = next(r for r in b["diamond"]["rows"] if r["name"] == "Mena-LAM-6")
     assert di_lam6["mena"] is True
     assert di_lam6["mb_per_atom"] == pytest.approx(0.049)
     assert di_lam6["atoms_per_s"] == 37735
-    assert di_lam6["cps"] == pytest.approx(0.8739)
+    assert di_lam6["cps"] == pytest.approx(0.8969)
 
     # 5-pillar Matbench Discovery & solid-state benchmarks card
     lam6_b = b["lam6_materials_benchmarks"]["facts"]
-    assert "0.8739" in lam6_b["Combined Performance (CPS)"]
-    assert "0.9037" in lam6_b["Discovery (WBM-257k, uniq.)"] and "278.2 s" in lam6_b["Discovery (WBM-257k, uniq.)"]
+    assert "0.8969" in lam6_b["Combined Performance (CPS)"]
+    assert "0.909" in lam6_b["Discovery (WBM-257k, uniq.)"] and "278.2 s" in lam6_b["Discovery (WBM-257k, uniq.)"]
     assert "0.1824" in lam6_b["Phonons (PhononDB-103)"]
-    assert "0.0623" in lam6_b["Geometry Optimization"]
+    assert "0.7891" in lam6_b["Geometry Optimization"]
     assert "0.7770" in lam6_b["DynaMat MD (CMDS, 17×80k)"] and "2,613.9 s" in lam6_b["DynaMat MD (CMDS, 17×80k)"]
     assert "0.7606" in lam6_b["Diatomics (CDS, 92×119)"] and "21.1 s" in lam6_b["Diatomics (CDS, 92×119)"]
 
@@ -184,7 +184,7 @@ def test_benchmarks_json_lam6_leaderboard_and_speed():
     assert any(r["mena"] is True and r["atoms_per_ms"] == pytest.approx(98.6) for r in si_rows)
     cc_rows = b["cps_vs_compute"]["rows"]
     cc_lam6 = next(r for r in cc_rows if r["name"] == "Mena-LAM-6")
-    assert cc_lam6["mena"] is True and cc_lam6["gpu_h"] == pytest.approx(48.5) and cc_lam6["cps"] == pytest.approx(0.8739)
+    assert cc_lam6["mena"] is True and cc_lam6["gpu_h"] == pytest.approx(48.5) and cc_lam6["cps"] == pytest.approx(0.8969)
 
 
 def test_tile_system_molecular_grid_non_overlapping_and_lam5_routing(monkeypatch, tmp_path):

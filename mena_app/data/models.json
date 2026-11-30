@@ -43,7 +43,7 @@
    "low_memory": true,
    "interpretable": true,
    "training": "OMol25, MPtrj, sAlex, OMat24, MatPES, OC20, OMC25, SPICE 2",
-   "metrics": "Matbench Discovery: CPS 0.874, F1 0.904, κSRME 0.182. Molecules (OMol25 val): energy 2.00, forces 0.40 kcal/mol/Å. Physics heads: gap, Pauli overlap, unpaired electrons"
+   "metrics": "Matbench Discovery: CPS 0.897, F1 0.909, κSRME 0.182, #1 MD speed (43.6 min, 0.46 GB VRAM). Molecules (OMol25 val): energy 2.00, forces 0.40 kcal/mol/Å. Physics heads: gap, Pauli overlap, unpaired electrons"
   },
   {
    "id": "lam5-v1",

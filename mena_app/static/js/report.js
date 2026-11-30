@@ -42,9 +42,15 @@ function table(t, onRow, openByDefault = false) {
   const tbl = el('table', { class: 'tbl' });
   tbl.append(el('thead', {}, el('tr', {}, t.columns.map(c => el('th', { scope: 'col', text: c })))));
   const body = el('tbody');
+  const trs = [];
+  const selectRow = i => {
+    trs.forEach((node, idx) => node.classList.toggle('active-row', idx === i));
+    onRow(i);
+  };
   t.rows.forEach((r, i) => {
     const tr = el('tr', {}, r.map(c => el('td', { class: typeof c === 'number' ? 'num' : '', text: c === null || c === undefined ? '–' : (typeof c === 'number' ? fmt(c) : String(c)) })));
-    if (onRow) { tr.classList.add('clickable'); tr.tabIndex = 0; tr.addEventListener('click', () => onRow(i)); tr.addEventListener('keydown', e => { if (e.key === 'Enter') onRow(i); }); }
+    if (onRow) { tr.classList.add('clickable'); tr.tabIndex = 0; tr.addEventListener('click', () => selectRow(i)); tr.addEventListener('keydown', e => { if (e.key === 'Enter') selectRow(i); }); }
+    trs.push(tr);
     body.append(tr);
   });
   tbl.append(body);
@@ -98,12 +104,16 @@ export function renderReport(host, report, opts = {}) {
   if (report.interpretation) host.append(renderInterpretation(report.interpretation, opts.viewer));
 
   const modes = report.viewer && report.viewer.modes;
+  const frames = report.viewer && report.viewer.frames;
+  const frameSelect = !!(report.viewer && report.viewer.frame_selector && frames && frames.length > 1);
   const tables = report.tables || [];
-  // Open compact physical summary tables (e.g. energy decomposition or small frequency tables) automatically; keep per-atom tables folded.
-  const autoOpenIdx = tables.findIndex(t => t.rows && t.rows.length > 0 && t.rows.length <= 20 && !/per-atom/i.test(t.title || ''));
+  // Open compact physical summary tables (e.g. energy decomposition, conformers, or small frequency tables) automatically; keep per-atom tables folded.
+  const autoOpenIdx = tables.findIndex(t => t.rows && t.rows.length > 0 && (t.rows.length <= 20 || (frameSelect && t.rows.length === frames.length)) && !/per-atom/i.test(t.title || ''));
   tables.forEach((t, idx) => {
     const freqTable = modes && modes.length && t.rows.length === modes.length && opts.viewer;
-    host.append(table(t, freqTable ? i => opts.viewer.setMode(i) : null, idx === autoOpenIdx));
+    const frameTable = !freqTable && frameSelect && t.rows.length === frames.length && opts.viewer && typeof opts.viewer.setFrame === 'function';
+    const onRow = freqTable ? i => opts.viewer.setMode(i) : (frameTable ? i => opts.viewer.setFrame(i) : null);
+    host.append(table(t, onRow, idx === autoOpenIdx));
   });
 
   const facts = Object.entries(report.facts || {});

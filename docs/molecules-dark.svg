@@ -3,28 +3,28 @@
 <text x="0.0" y="38.0" font-size="12" font-weight="400" fill="#9198a1" text-anchor="start">The default model for molecules: energies, forces, charges, dipoles, IR and Raman spectra.</text>
 <text x="0.0" y="72.0" font-size="14" font-weight="600" fill="#e6edf3" text-anchor="start">Accuracy</text>
 <text x="0.0" y="90.0" font-size="12" font-weight="400" fill="#9198a1" text-anchor="start">Protein–ligand interaction error on PLF547 (kcal/mol, lower is better)</text>
-<line x1="109.44" y1="98" x2="109.44" y2="264" stroke="#3d444d" stroke-width="1"/>
+<line x1="113.44" y1="98" x2="113.44" y2="264" stroke="#3d444d" stroke-width="1"/>
 <text x="0.0" y="113.5" font-size="12" font-weight="600" fill="#e6edf3" text-anchor="start">Mena-LAM-s</text>
-<path d="M109.4,102.0 h62.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-62.7 z" fill="#5b97e0"/>
-<text x="182.2" y="113.5" font-size="12" font-weight="600" fill="#e6edf3" text-anchor="start">0.297</text>
+<path d="M113.4,102.0 h61.8 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-61.8 z" fill="#5b97e0"/>
+<text x="185.2" y="113.5" font-size="12" font-weight="600" fill="#e6edf3" text-anchor="start">0.297</text>
 <text x="0.0" y="137.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">MACE-POLAR-1-L</text>
-<path d="M109.4,126.0 h79.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-79.1 z" fill="#59626d"/>
-<text x="198.6" y="137.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.370</text>
+<path d="M113.4,126.0 h77.9 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-77.9 z" fill="#59626d"/>
+<text x="201.4" y="137.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.370</text>
 <text x="0.0" y="161.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">MACE-POLAR-1-M</text>
-<path d="M109.4,150.0 h101.6 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-101.6 z" fill="#59626d"/>
-<text x="221.0" y="161.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.470</text>
+<path d="M113.4,150.0 h100.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-100.1 z" fill="#59626d"/>
+<text x="223.5" y="161.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.470</text>
 <text x="0.0" y="185.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">UMA-M-1.1</text>
-<path d="M109.4,174.0 h180.2 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-180.2 z" fill="#59626d"/>
-<text x="299.7" y="185.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.820</text>
+<path d="M113.4,174.0 h177.5 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-177.5 z" fill="#59626d"/>
+<text x="301.0" y="185.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.820</text>
 <text x="0.0" y="209.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">UMA-S-1.1</text>
-<path d="M109.4,198.0 h198.2 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-198.2 z" fill="#59626d"/>
-<text x="317.6" y="209.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.900</text>
+<path d="M113.4,198.0 h195.3 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-195.3 z" fill="#59626d"/>
+<text x="318.7" y="209.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.900</text>
 <text x="0.0" y="233.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">MACE-OMOL</text>
-<path d="M109.4,222.0 h238.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-238.7 z" fill="#59626d"/>
-<text x="358.1" y="233.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">1.08</text>
+<path d="M113.4,222.0 h235.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-235.1 z" fill="#59626d"/>
+<text x="358.6" y="233.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">1.08</text>
 <text x="0.0" y="257.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">ORB-v3-D3</text>
-<path d="M109.4,246.0 h407.2 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-407.2 z" fill="#59626d"/>
-<text x="526.6" y="257.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">1.83</text>
+<path d="M113.4,246.0 h401.2 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-401.2 z" fill="#59626d"/>
+<text x="524.6" y="257.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">1.83</text>
 <text x="0.0" y="302.0" font-size="14" font-weight="600" fill="#e6edf3" text-anchor="start">Speed and memory on a laptop</text>
 <text x="0.0" y="320.0" font-size="12" font-weight="400" fill="#9198a1" text-anchor="start">One energy-and-forces call on an Apple M3 Max GPU (36 GB), by system size, and the GPU memory it needs. Higher speed and lower memory are better.</text>
 <text x="84.2" y="342.0" font-size="11" font-weight="600" fill="#9198a1" text-anchor="start">System</text>
@@ -34,52 +34,52 @@
 <line x1="554.9" y1="350" x2="554.9" y2="540" stroke="#3d444d" stroke-width="1"/>
 <text x="0.0" y="365.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">24 atoms</text>
 <text x="84.2" y="365.5" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="start">Caffeine (drug)</text>
-<path d="M189.9,354.0 h3.0 a2.9680978260869564,2.9680978260869564 0 0 1 2.9680978260869564,2.9680978260869564 v8.1 a2.9680978260869564,2.9680978260869564 0 0 1 -2.9680978260869564,2.9680978260869564 h-3.0 z" fill="#5b97e0"/>
-<text x="201.8" y="365.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">648</text>
-<path d="M554.9,354.0 h7.2 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-7.2 z" fill="#5b97e0"/>
-<text x="572.1" y="365.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.11</text>
+<path d="M189.9,354.0 h3.0 a3.014184782608696,3.014184782608696 0 0 1 3.014184782608696,3.014184782608696 v8.0 a3.014184782608696,3.014184782608696 0 0 1 -3.014184782608696,3.014184782608696 h-3.0 z" fill="#5b97e0"/>
+<text x="201.9" y="365.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">648</text>
+<path d="M554.9,354.0 h7.3 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-7.3 z" fill="#5b97e0"/>
+<text x="572.3" y="365.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.11</text>
 <text x="0.0" y="389.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">96 atoms</text>
 <text x="84.2" y="389.5" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="start">(H₂O)₃₂ cluster</text>
-<path d="M189.9,378.0 h24.6 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-24.6 z" fill="#5b97e0"/>
-<text x="224.5" y="389.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">3,126</text>
-<path d="M554.9,378.0 h11.2 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-11.2 z" fill="#5b97e0"/>
-<text x="576.2" y="389.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.15</text>
+<path d="M189.9,378.0 h25.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-25.1 z" fill="#5b97e0"/>
+<text x="225.0" y="389.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">3,126</text>
+<path d="M554.9,378.0 h11.5 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-11.5 z" fill="#5b97e0"/>
+<text x="576.4" y="389.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.15</text>
 <text x="0.0" y="413.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">288 atoms</text>
 <text x="84.2" y="413.5" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="start">Binding pocket</text>
-<path d="M189.9,402.0 h73.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-73.1 z" fill="#5b97e0"/>
-<text x="273.0" y="413.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">8,415</text>
-<path d="M554.9,402.0 h21.4 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-21.4 z" fill="#5b97e0"/>
-<text x="586.3" y="413.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.25</text>
+<path d="M189.9,402.0 h74.3 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-74.3 z" fill="#5b97e0"/>
+<text x="274.2" y="413.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">8,415</text>
+<path d="M554.9,402.0 h21.8 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-21.8 z" fill="#5b97e0"/>
+<text x="586.7" y="413.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.25</text>
 <text x="0.0" y="437.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">1,024 atoms</text>
 <text x="84.2" y="437.5" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="start">Solvated protein</text>
-<path d="M189.9,426.0 h164.4 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-164.4 z" fill="#5b97e0"/>
-<text x="364.2" y="437.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">18,379</text>
-<path d="M554.9,426.0 h42.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-42.7 z" fill="#5b97e0"/>
-<text x="607.6" y="437.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.46</text>
+<path d="M189.9,426.0 h167.0 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-167.0 z" fill="#5b97e0"/>
+<text x="366.9" y="437.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">18,379</text>
+<path d="M554.9,426.0 h43.4 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-43.4 z" fill="#5b97e0"/>
+<text x="608.4" y="437.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">0.46</text>
 <text x="0.0" y="461.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">2,048 atoms</text>
 <text x="84.2" y="461.5" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="start">Biomolecule</text>
-<path d="M189.9,450.0 h217.9 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-217.9 z" fill="#5b97e0"/>
-<text x="417.8" y="461.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">24,224</text>
-<path d="M554.9,450.0 h143.2 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-143.2 z" fill="#5b97e0"/>
-<text x="708.1" y="461.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">1.45</text>
+<path d="M189.9,450.0 h221.4 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-221.4 z" fill="#5b97e0"/>
+<text x="421.2" y="461.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">24,224</text>
+<path d="M554.9,450.0 h145.5 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-145.5 z" fill="#5b97e0"/>
+<text x="710.4" y="461.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">1.45</text>
 <text x="0.0" y="485.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">4,096 atoms</text>
 <text x="84.2" y="485.5" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="start">Biomolecule</text>
-<path d="M189.9,474.0 h256.9 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-256.9 z" fill="#5b97e0"/>
-<text x="456.8" y="485.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">28,479</text>
-<path d="M554.9,474.0 h139.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-139.1 z" fill="#5b97e0"/>
-<text x="704.1" y="485.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">1.41</text>
+<path d="M189.9,474.0 h260.9 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-260.9 z" fill="#5b97e0"/>
+<text x="460.8" y="485.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">28,479</text>
+<path d="M554.9,474.0 h141.4 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-141.4 z" fill="#5b97e0"/>
+<text x="706.3" y="485.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">1.41</text>
 <text x="0.0" y="509.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">8,192 atoms</text>
 <text x="84.2" y="509.5" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="start">Large protein</text>
-<path d="M189.9,498.0 h269.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-269.1 z" fill="#5b97e0"/>
-<text x="468.9" y="509.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">29,808</text>
-<path d="M554.9,498.0 h269.1 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-269.1 z" fill="#5b97e0"/>
-<text x="834.0" y="509.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">2.69</text>
+<path d="M189.9,498.0 h273.3 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-273.3 z" fill="#5b97e0"/>
+<text x="473.2" y="509.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">29,808</text>
+<path d="M554.9,498.0 h273.3 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-273.3 z" fill="#5b97e0"/>
+<text x="838.2" y="509.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">2.69</text>
 <text x="0.0" y="533.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">16,384 atoms</text>
 <text x="84.2" y="533.5" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="start">Mega biomolecule</text>
-<path d="M189.9,522.0 h210.2 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-210.2 z" fill="#5b97e0"/>
-<text x="410.1" y="533.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">23,384</text>
-<path d="M554.9,522.0 h212.2 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-212.2 z" fill="#5b97e0"/>
-<text x="777.2" y="533.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">2.13</text>
+<path d="M189.9,522.0 h213.5 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-213.5 z" fill="#5b97e0"/>
+<text x="413.4" y="533.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">23,384</text>
+<path d="M554.9,522.0 h215.6 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-215.6 z" fill="#5b97e0"/>
+<text x="780.5" y="533.5" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">2.13</text>
 <text x="0.0" y="564.0" font-size="11" font-weight="400" fill="#9198a1" text-anchor="start">PLF547 reference: CCSD(T). Other models: ML-PEG leaderboard (November 2026).</text>
 <text x="0.0" y="580.0" font-size="11" font-weight="400" fill="#9198a1" text-anchor="start">At 8,192 atoms the same model in plain PyTorch runs out of memory (over 38 GB). Low-memory mode needs 1.28 GB.</text>
 <text x="0.0" y="596.0" font-size="11" font-weight="400" fill="#9198a1" text-anchor="start">On the CPU, low-memory mode uses 0.17 MB per atom.</text>

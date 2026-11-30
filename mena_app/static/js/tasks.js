@@ -10,6 +10,7 @@ export const SHORT_TITLES = {
   vibrations: 'Vibrations & IR',
   phonons: 'Phonons',
   neb: 'Reaction barrier',
+  conformers: 'Conformers',
 };
 
 let stripHost, descHost, formHost;
@@ -80,7 +81,7 @@ export function paramInput(p, v, onSet, opts = {}) {
 function buildGrid(params, mk) {
   const g = el('div', { class: 'param-grid' });
   params.forEach((p, idx) => {
-    const wide = params.length === 1 || (params.length % 2 === 1 && idx === 0 && p.options);
+    const wide = params.length === 1 || (params.length % 2 === 1 && p.options && (idx === 0 || idx === params.length - 1));
     g.append(mk(p, wide));
   });
   return g;

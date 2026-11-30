@@ -168,6 +168,7 @@ main { outline: none; }
 .vbar { display: flex; gap: .35rem .45rem; align-items: center; flex-wrap: wrap; padding: .28rem .55rem; border-top: 1px solid var(--border); background: var(--surface); font-size: .79rem; min-height: 2.15rem; }
 .vbar input[type=range] { flex: 1 1 5rem; }
 .vbar select { width: auto; min-height: 1.6rem; padding: .06rem .3rem; font-size: .79rem; }
+.vbar select.vframe-sel { max-width: 15.5rem; text-overflow: ellipsis; }
 .vctl { display: inline-flex; align-items: center; gap: .28rem; color: var(--muted); font-weight: 400; }
 .vctl.check { font-size: .79rem; font-weight: 400; color: var(--text); }
 .vcount { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 3.5rem; }

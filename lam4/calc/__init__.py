@@ -1,5 +1,6 @@
 """lam4.calc: MenaCalculator ASE interface, checkpoint loader, implicit solvent, and spectroscopy utilities."""
 from lam4.calc.calculator import Lam4Calculator, MenaCalculator
+from lam4.calc.conformers import search_conformers
 from lam4.calc.gk_multipole import (
     compute_fragment_ddg_solv,
     compute_multipole_gbsa,
@@ -80,4 +81,5 @@ __all__ = [
     "resolve_lam4_config",
     "resolve_lot_and_u",
     "run_md",
+    "search_conformers",
 ]

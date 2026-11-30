@@ -30,6 +30,14 @@ def estimated_calls(spec: dict, analysis: dict) -> int:
         return analysis.get("phonon_evaluations", 6 * n + 1) + (60 if p["prerelax"] else 0)
     if t == "neb":
         return p["images"] * min(p["max_steps"], 100)
+    if t == "conformers":
+        n_seeds = max(1, int(p.get("n_seeds", 32)))
+        n_rounds = max(1, int(p.get("n_rounds", 2)))
+        batch = conformer_batch_size(spec)
+        batches_per_round = math.ceil(n_seeds / batch)
+        steps_est = min(int(p.get("max_steps", 200)), 65)
+        solv_calls = batches_per_round if p.get("solvent") == "water" else 0
+        return max(1, n_rounds * batches_per_round * steps_est + solv_calls)
     if t == "benchmark":
         steps = p["steps"]
         if p.get("mode") == "visual_md" and steps == 5:
@@ -59,11 +67,19 @@ def md_repeat(analysis: dict) -> int:
     return math.ceil((MD_MIN_ATOMS / analysis["n_atoms"]) ** (1 / 3))
 
 
+def conformer_batch_size(spec: dict) -> int:
+    """Number of conformer candidates relaxed simultaneously in one batched forward/backward pass."""
+    return min(32, max(1, int(spec.get("params", {}).get("n_seeds", 32))))
+
+
 def working_atoms(spec: dict, analysis: dict) -> tuple[int, int]:
     """(atoms, neighbour pairs) of the largest system the model will really see: a phonon job runs on the supercell."""
     if spec["task"] == "phonons":
         k = phonon_supercell(spec, analysis) ** 3
         return analysis["n_atoms"] * k, analysis["edges"] * k
+    if spec["task"] == "conformers":
+        b = conformer_batch_size(spec)
+        return analysis["n_atoms"] * b, analysis["edges"] * b
     if spec["task"] == "benchmark":
         k = max(1, spec["params"]["max_atoms"] // max(analysis["n_atoms"], 1))
         n_tot = analysis["n_atoms"] * k
@@ -366,13 +382,20 @@ def route(spec: dict, analysis: dict, devices: list, free_gb: float | dict | Non
     # reuses the list for most steps; results are identical (pairs beyond the cutoff weigh exactly zero)
     auto_skin = 1.0 if task == "md" and not dense_molecule else (0.5 if task == "relax" and not dense_molecule else 0.0)
     skin = float(rt["skin"]) if rt.get("skin") is not None else auto_skin
-    compile_on, reasons["compile"] = _compile(rt.get("compile", "auto"), backend, dev_family, dense_molecule, low, pick["seconds"], calls)
+    if task == "conformers" and rt.get("compile", "auto") == "auto":
+        compile_on, reasons["compile"] = False, "Batched conformer search shrinks active batch size as candidates converge, so eager mode avoids recompilation overhead."
+    else:
+        compile_on, reasons["compile"] = _compile(rt.get("compile", "auto"), backend, dev_family, dense_molecule, low, pick["seconds"], calls)
     seconds = pick["seconds"]
     if compile_on and seconds is not None:
         seconds = costmodel.compiled_seconds(seconds, dev_family, backend)
     if task == "md" and md_repeat(analysis) > 1:
         r = md_repeat(analysis)
         reasons["size"] = f"The cell is repeated {r}×{r}×{r} ({n} atoms): a thermostat needs many atoms to define a temperature."
+    elif task == "conformers":
+        b = conformer_batch_size(spec)
+        if b > 1:
+            reasons["size"] = f"Batches up to {b} conformers together ({n} atoms per batch) for fast parallel relaxation."
     resolved_lot = lot
     if lot == "auto":
         if domain == "molecule":

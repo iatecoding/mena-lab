@@ -1,7 +1,7 @@
 """mena: run Mena machine-learned interatomic potentials from a command line, a local web page, or Python.
 
 The command line and the web server never import torch themselves: every job runs in a worker process.
-`calculator()`, `singlepoint()`, `relax()`, `run_md()`, and `available_models()` are lazy Python entry points.
+`calculator()`, `singlepoint()`, `relax()`, `run_md()`, `conformers()`, and `available_models()` are lazy Python entry points.
 """
 
 __version__ = "0.1.1"
@@ -40,3 +40,10 @@ def run_md(*args, **kwargs):
     from mena_app.python_api import run_md as _run_md
 
     return _run_md(*args, **kwargs)
+
+
+def conformers(*args, **kwargs):
+    """Search low-energy 3D conformers for a molecule; see mena_app.python_api.conformers."""
+    from mena_app.python_api import conformers as _conformers
+
+    return _conformers(*args, **kwargs)

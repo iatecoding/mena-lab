@@ -239,6 +239,31 @@ def to_python(spec: dict, plan: dict, version: str, path: str | None = None) -> 
             "neb.interpolate('idpp')\n"
             f"FIRE(neb).run(fmax={p['fmax']}, steps={p['max_steps']})\n"
         )
+    elif task == "conformers":
+        imports.append("from lam4.calc.conformers import search_conformers")
+        body = (
+            "res = search_conformers(\n"
+            "    calc,\n"
+            "    atoms,\n"
+            f"    n_seeds={int(p['n_seeds'])},\n"
+            f"    n_rounds={int(p['n_rounds'])},\n"
+            f"    energy_window_kcal={float(p['energy_window'])},\n"
+            f"    rmsd_threshold={float(p['rmsd_threshold'])},\n"
+            f"    fmax={float(p['fmax'])},\n"
+            f"    max_steps={int(p['max_steps'])},\n"
+            f"    temperature_K={float(p['temperature'])},\n"
+            f"    solvent={p['solvent']!r},\n"
+            f"    preserve_stereo={bool(p['preserve_stereo'])},\n"
+            f"    max_conformers={int(p['max_conformers'])},\n"
+            f"    seed={int(p['seed'])},\n"
+            ")\n"
+            "print(f\"Found {res['n_within_window']} conformers (N_eff={res['n_eff_conformers']:.2f})\")\n"
+            "for c in res['conformers'][:10]:\n"
+            "    print(f\"  #{c['rank']:2d}  dE={c['rel_energy_kcal']:6.2f} kcal/mol  pop={100 * c['boltzmann_weight']:5.1f}%  RMSD={c['rmsd_to_best_A']:.2f} A\")\n"
+            "from ase.io import write\n"
+            "if res['conformers']:\n"
+            "    write('ensemble.xyz', [c['atoms'] for c in res['conformers']], format='extxyz')\n"
+        )
     else:
         body = f"# The {task} task: run `{to_cli(spec, path)}` for the full workflow.\n"
 

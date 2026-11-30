@@ -83,6 +83,7 @@
 .tbl th { color: var(--muted); font-weight: 600; font-size: .75rem; position: sticky; top: 0; background: var(--surface-2); z-index: 1; }
 .tbl tr.clickable { cursor: pointer; }
 .tbl tbody tr:hover td { background: var(--surface-2); }
+.tbl tbody tr.active-row td { background: var(--accent-soft); }
 .hist td { vertical-align: top; }
 .hist td.num { text-align: left; font-family: var(--sans); font-size: .82rem; }
 .hist-headline { white-space: normal !important; color: var(--muted); max-width: 34rem; min-width: 14rem; }

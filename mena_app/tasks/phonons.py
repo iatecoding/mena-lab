@@ -226,6 +226,7 @@ def run(ctx):
     th = free_energy(de, dw, p["temperature"], 3 * n)
     fmin = float(bands.min())
     unstable = fmin < -0.1
+    fmin_shown = 0.0 if abs(fmin) < 5e-3 else fmin  # acoustic modes at Γ are zero up to numerical noise (±1e-7 THz)
     series = [{"name": f"band {b + 1}", "x": x.tolist(), "y": bands[:, b].round(4).tolist()} for b in range(bands.shape[1])]
     ticks = [{"x": float(v), "label": ("Γ" if lab == "G" else lab)} for v, lab in zip(xs, labels)]
     np.savetxt(ctx.path("bands_THz.csv"), np.column_stack([x, bands]), delimiter=",", header="k_distance," + ",".join(f"band{b + 1}" for b in range(bands.shape[1])), comments="")
@@ -234,7 +235,7 @@ def run(ctx):
     shutil.rmtree(work, ignore_errors=True)
     tiles = [R.tile("stable", "Dynamically stable", "no" if unstable else "yes", status="warn" if unstable else "pass",
                     hint="No imaginary (negative) frequencies anywhere in the Brillouin zone."),
-             R.tile("fmin", "Lowest frequency", fmin, "THz", 3), R.tile("fmax", "Highest frequency", float(bands.max()), "THz", 2),
+             R.tile("fmin", "Lowest frequency", fmin_shown, "THz", 3), R.tile("fmax", "Highest frequency", float(bands.max()), "THz", 2),
              R.tile("zpe", "Zero-point energy", th["zpe"] * 1000 / n, "meV/atom", 2),
              R.tile("fvib", f"Vibrational free energy at {p['temperature']:.0f} K", th["f"] * 1000 / n, "meV/atom", 2),
              R.tile("cv", f"Heat capacity at {p['temperature']:.0f} K", th["cv"] / units.kB / n, "k_B/atom", 3, hint="3 k_B/atom is the classical limit.")]
@@ -246,7 +247,7 @@ def run(ctx):
     if width < 9:
         notes.append(f"The supercell is only {width:.1f} Å across in its shortest direction; 9-10 Å or more is safer.")
     return {
-        "headline": f"{'Dynamically stable' if not unstable else 'Imaginary modes found'}: frequencies from {fmin:.2f} to {bands.max():.2f} THz on a {k}×{k}×{k} supercell.",
+        "headline": f"{'Dynamically stable' if not unstable else 'Imaginary modes found'}: frequencies from {fmin_shown:.2f} to {bands.max():.2f} THz on a {k}×{k}×{k} supercell.",
         "tiles": tiles, "facts": {"Supercell atoms": n * k ** 3, "Evaluations": total if plan is None else f"{total} (symmetry; {full} without)", "Residual force": f"{f_res:.4f} eV/Å", "k-path": path.path},
         "tables": [],
         "charts": [R.chart("bands", "Phonon band structure", series, "line", "", "frequency (THz)", xticks=ticks, legend=False),

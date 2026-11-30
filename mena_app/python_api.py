@@ -1,4 +1,4 @@
-"""Plug-and-play Python API for Mena models: calculator, singlepoint, relax, run_md, available_models.
+"""Plug-and-play Python API for Mena models: calculator, singlepoint, relax, run_md, conformers, available_models.
 
 All heavy dependencies (`torch`, `lam4`, `lam`, `ase`, `numpy`) are imported lazily inside functions so importing
 `mena_app` or `mena_app.python_api` remains pure-stdlib and instant.
@@ -474,4 +474,112 @@ def run_md(atoms, *, model: str = "auto", device: str = "auto", dtype: str = "fl
             pass
     res = _fallback_run_md(calc, at, **md_kwargs)
     res.setdefault("model", entry["id"])
+    return res
+
+
+def conformers(
+    atoms,
+    *,
+    model: str = "auto",
+    device: str = "auto",
+    dtype: str = "float32",
+    precision: str = "auto",
+    lot: str = "auto",
+    low_memory: bool = False,
+    compile: bool | str = False,
+    charge: int | None = None,
+    spin: int | None = None,
+    edge_mode: str | None = None,
+    add_dispersion: bool | None = None,
+    u_flag: int | None = None,
+    weights: str | None = None,
+    n_seeds: int = 32,
+    n_rounds: int = 2,
+    energy_window_kcal: float | None = None,
+    rmsd_threshold: float = 0.25,
+    energy_threshold_kcal: float = 0.05,
+    fmax: float = 0.03,
+    max_steps: int = 200,
+    temperature_K: float | None = None,
+    solvent: str = "gas",
+    seed: int = 0,
+    preserve_topology: bool = True,
+    preserve_stereo: bool = True,
+    max_conformers: int = 50,
+    batch_size: int = 32,
+    progress_cb=None,
+    cancel_cb=None,
+    **extra_kwargs: Any,
+) -> dict[str, Any]:
+    """Search low-energy 3D conformers for a molecule using `lam4.calc.conformers.search_conformers`.
+
+    Accepts an ASE `Atoms` object, file path, `smiles:...`, or built-in example name.
+    Also accepts CLI-style aliases `energy_window` (for `energy_window_kcal`) and `temperature` (for `temperature_K`).
+    """
+    from lam4.calc.conformers import search_conformers
+
+    if "energy_window" in extra_kwargs:
+        ew = extra_kwargs.pop("energy_window")
+        if energy_window_kcal is None:
+            energy_window_kcal = float(ew)
+    if "temperature" in extra_kwargs:
+        t_val = extra_kwargs.pop("temperature")
+        if temperature_K is None:
+            temperature_K = float(t_val)
+    if extra_kwargs:
+        raise TypeError(f"Unexpected conformers keyword argument(s): {', '.join(sorted(extra_kwargs))}")
+
+    eff_window = 6.0 if energy_window_kcal is None else float(energy_window_kcal)
+    eff_temp = 298.15 if temperature_K is None else float(temperature_K)
+
+    at = _prepare_atoms(atoms, charge=charge, spin=spin)
+    if bool(at.pbc.any()):
+        raise ValueError("Conformers requires an isolated molecule (non-periodic structure).")
+    if len(at) < 2:
+        raise ValueError("Conformers needs at least two atoms.")
+    q = int(at.info.get("charge", 0))
+    at.info["charge"] = q
+    if at.info.get("spin") is None:
+        n_elec = int(at.numbers.sum()) - q
+        at.info["spin"] = 1 if n_elec % 2 == 0 else 2
+    else:
+        at.info["spin"] = int(at.info["spin"])
+
+    dom = "molecule" if str(model).strip().lower() == "auto" else None
+    calc, entry = _calculator_with_entry(
+        model=model,
+        device=device,
+        dtype=dtype,
+        precision=precision,
+        lot=lot,
+        low_memory=low_memory,
+        compile=compile,
+        domain=dom,
+        edge_mode=edge_mode,
+        add_dispersion=add_dispersion,
+        u_flag=u_flag,
+        weights=weights,
+    )
+    res = search_conformers(
+        calc,
+        at,
+        n_seeds=int(n_seeds),
+        n_rounds=int(n_rounds),
+        energy_window_kcal=eff_window,
+        rmsd_threshold=float(rmsd_threshold),
+        energy_threshold_kcal=float(energy_threshold_kcal),
+        fmax=float(fmax),
+        max_steps=int(max_steps),
+        temperature_K=eff_temp,
+        solvent=str(solvent),
+        seed=int(seed),
+        preserve_topology=bool(preserve_topology),
+        preserve_stereo=bool(preserve_stereo),
+        max_conformers=int(max_conformers),
+        batch_size=int(batch_size),
+        progress_cb=progress_cb,
+        cancel_cb=cancel_cb,
+    )
+    if isinstance(res, dict):
+        res.setdefault("model", entry["id"])
     return res

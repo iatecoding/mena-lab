@@ -243,16 +243,16 @@
   {
    "value": "43.6",
    "unit": "min",
-   "badge": "DynaMat MD · #1 speed",
+   "badge": "DynaMat MD · #1 / 47 speed",
    "label": "DynaMat wall time",
-   "sub": "4.8× faster than DPA-4.1-Air (3.52 h)"
+   "sub": "4.1× vs MACE-SOYO-OAM · 4.8× vs DPA-4.1-Air"
   },
   {
-   "value": "0.874",
+   "value": "0.897",
    "unit": "",
    "badge": "Matbench Discovery · 48.5 GPU-h",
-   "label": "CPS (F1 0.904 · κ 0.182)",
-   "sub": "WBM-257k in 4m 38s · 0/103 imaginary phonons"
+   "label": "CPS (F1 0.909 · κ 0.182)",
+   "sub": "RMSD AUC 0.789 · WBM-257k in 4m 38s · 0/103 imag"
   },
   {
    "value": "555.3k",
@@ -271,7 +271,7 @@
     "hours": 0.726,
     "cmds": 0.777,
     "gpu": "RTX PRO 6000",
-    "cps": 0.8739,
+    "cps": 0.8969,
     "mena": true
    },
    {
@@ -284,12 +284,21 @@
     "mena": true
    },
    {
+    "name": "MACE-SOYO-OAM",
+    "mem_gb": 0.763,
+    "hours": 2.978,
+    "cmds": 0.7851,
+    "gpu": "H200 NVL",
+    "cps": 0.8974,
+    "mena": false
+   },
+   {
     "name": "DPA-4.1-Air-OAM",
     "mem_gb": 1.33,
     "hours": 3.518,
     "cmds": 0.7758,
     "gpu": "RTX PRO 6000",
-    "cps": 0.8946,
+    "cps": 0.9176,
     "mena": false
    },
    {
@@ -298,7 +307,7 @@
     "hours": 5.124,
     "cmds": 0.7587,
     "gpu": "H200",
-    "cps": 0.8651,
+    "cps": 0.8887,
     "mena": false
    },
    {
@@ -307,7 +316,7 @@
     "hours": 3.878,
     "cmds": 0.7515,
     "gpu": "H200",
-    "cps": 0.8367,
+    "cps": 0.861,
     "mena": false
    },
    {
@@ -316,7 +325,7 @@
     "hours": 2.606,
     "cmds": 0.7502,
     "gpu": "H200",
-    "cps": 0.5284,
+    "cps": 0.5647,
     "mena": false
    },
    {
@@ -325,7 +334,7 @@
     "hours": 3.238,
     "cmds": 0.7492,
     "gpu": "H200",
-    "cps": 0.7606,
+    "cps": 0.785,
     "mena": false
    },
    {
@@ -334,7 +343,7 @@
     "hours": 7.548,
     "cmds": 0.7389,
     "gpu": "H200",
-    "cps": 0.8999,
+    "cps": 0.9206,
     "mena": false
    },
    {
@@ -343,7 +352,7 @@
     "hours": 4.692,
     "cmds": 0.7363,
     "gpu": "H200",
-    "cps": 0.8605,
+    "cps": 0.8903,
     "mena": false
    },
    {
@@ -352,7 +361,7 @@
     "hours": 9.341,
     "cmds": 0.7278,
     "gpu": "H200",
-    "cps": 0.8894,
+    "cps": 0.9137,
     "mena": false
    },
    {
@@ -361,7 +370,7 @@
     "hours": 2.623,
     "cmds": 0.727,
     "gpu": "H200",
-    "cps": 0.4703,
+    "cps": 0.5051,
     "mena": false
    },
    {
@@ -370,7 +379,7 @@
     "hours": 4.115,
     "cmds": 0.6979,
     "gpu": "H200",
-    "cps": 0.6806,
+    "cps": 0.7064,
     "mena": false
    },
    {
@@ -379,7 +388,7 @@
     "hours": 18.273,
     "cmds": 0.6777,
     "gpu": "H100",
-    "cps": 0.8877,
+    "cps": 0.911,
     "mena": false
    },
    {
@@ -388,7 +397,7 @@
     "hours": 18.076,
     "cmds": 0.6697,
     "gpu": "H200",
-    "cps": 0.8702,
+    "cps": 0.8941,
     "mena": false
    },
    {
@@ -397,7 +406,7 @@
     "hours": 8.83,
     "cmds": 0.6591,
     "gpu": "H200",
-    "cps": 0.7948,
+    "cps": 0.819,
     "mena": false
    },
    {
@@ -406,7 +415,7 @@
     "hours": 9.363,
     "cmds": 0.6585,
     "gpu": "H200",
-    "cps": 0.7672,
+    "cps": 0.7927,
     "mena": false
    },
    {
@@ -415,7 +424,7 @@
     "hours": 22.953,
     "cmds": 0.653,
     "gpu": "H200",
-    "cps": 0.707,
+    "cps": 0.7314,
     "mena": false
    },
    {
@@ -424,7 +433,7 @@
     "hours": 9.375,
     "cmds": 0.6527,
     "gpu": "H200",
-    "cps": 0.7689,
+    "cps": 0.7958,
     "mena": false
    },
    {
@@ -433,7 +442,7 @@
     "hours": 39.326,
     "cmds": 0.6507,
     "gpu": "H100",
-    "cps": 0.9072,
+    "cps": 0.9312,
     "mena": false
    },
    {
@@ -442,7 +451,7 @@
     "hours": 15.1,
     "cmds": 0.6505,
     "gpu": "H200",
-    "cps": 0.7136,
+    "cps": 0.7389,
     "mena": false
    },
    {
@@ -460,7 +469,7 @@
     "hours": 17.011,
     "cmds": 0.6385,
     "gpu": "H200",
-    "cps": 0.7556,
+    "cps": 0.7822,
     "mena": false
    },
    {
@@ -469,7 +478,7 @@
     "hours": 48.318,
     "cmds": 0.6382,
     "gpu": "H200",
-    "cps": 0.9023,
+    "cps": 0.9274,
     "mena": false
    },
    {
@@ -478,7 +487,7 @@
     "hours": 41.296,
     "cmds": 0.6338,
     "gpu": "H200",
-    "cps": 0.8984,
+    "cps": 0.9238,
     "mena": false
    },
    {
@@ -487,7 +496,7 @@
     "hours": 8.166,
     "cmds": 0.6333,
     "gpu": "H200",
-    "cps": 0.637,
+    "cps": 0.6623,
     "mena": false
    },
    {
@@ -496,7 +505,7 @@
     "hours": 52.221,
     "cmds": 0.6298,
     "gpu": "H200",
-    "cps": 0.9076,
+    "cps": 0.9319,
     "mena": false
    },
    {
@@ -505,7 +514,7 @@
     "hours": 18.113,
     "cmds": 0.6293,
     "gpu": "H200",
-    "cps": 0.7303,
+    "cps": 0.7579,
     "mena": false
    },
    {
@@ -514,7 +523,7 @@
     "hours": 49.514,
     "cmds": 0.626,
     "gpu": "H200",
-    "cps": 0.8735,
+    "cps": 0.8967,
     "mena": false
    },
    {
@@ -523,7 +532,7 @@
     "hours": 59.219,
     "cmds": 0.6248,
     "gpu": "H200",
-    "cps": 0.8879,
+    "cps": 0.913,
     "mena": false
    },
    {
@@ -532,7 +541,7 @@
     "hours": 39.272,
     "cmds": 0.6234,
     "gpu": "H200",
-    "cps": 0.886,
+    "cps": 0.9107,
     "mena": false
    },
    {
@@ -541,7 +550,7 @@
     "hours": 49.494,
     "cmds": 0.6222,
     "gpu": "H200",
-    "cps": 0.8297,
+    "cps": 0.8548,
     "mena": false
    },
    {
@@ -550,7 +559,7 @@
     "hours": 11.507,
     "cmds": 0.6163,
     "gpu": "H200",
-    "cps": 0.7549,
+    "cps": 0.7828,
     "mena": false
    },
    {
@@ -559,7 +568,7 @@
     "hours": 25.884,
     "cmds": 0.6146,
     "gpu": "H200",
-    "cps": 0.5218,
+    "cps": 0.5478,
     "mena": false
    },
    {
@@ -568,7 +577,7 @@
     "hours": 61.274,
     "cmds": 0.6099,
     "gpu": "RTX PRO 6000",
-    "cps": 0.913,
+    "cps": 0.9378,
     "mena": false
    },
    {
@@ -586,7 +595,7 @@
     "hours": 82.914,
     "cmds": 0.6039,
     "gpu": "RTX PRO 6000",
-    "cps": 0.9103,
+    "cps": 0.9349,
     "mena": false
    },
    {
@@ -595,7 +604,7 @@
     "hours": 11.476,
     "cmds": 0.6031,
     "gpu": "H200",
-    "cps": 0.7294,
+    "cps": 0.7561,
     "mena": false
    },
    {
@@ -604,7 +613,7 @@
     "hours": 63.42,
     "cmds": 0.6018,
     "gpu": "H200",
-    "cps": 0.8404,
+    "cps": 0.8645,
     "mena": false
    },
    {
@@ -613,7 +622,7 @@
     "hours": 73.223,
     "cmds": 0.5975,
     "gpu": "H200",
-    "cps": 0.8404,
+    "cps": 0.8647,
     "mena": false
    },
    {
@@ -622,7 +631,7 @@
     "hours": 42.004,
     "cmds": 0.595,
     "gpu": "H200",
-    "cps": 0.5583,
+    "cps": 0.5855,
     "mena": false
    },
    {
@@ -631,7 +640,7 @@
     "hours": 5.421,
     "cmds": 0.5933,
     "gpu": "H100",
-    "cps": 0.4282,
+    "cps": 0.4628,
     "mena": false
    },
    {
@@ -640,7 +649,7 @@
     "hours": 59.469,
     "cmds": 0.5926,
     "gpu": "H200",
-    "cps": 0.7974,
+    "cps": 0.8233,
     "mena": false
    },
    {
@@ -649,7 +658,7 @@
     "hours": 141.246,
     "cmds": 0.5925,
     "gpu": "H200",
-    "cps": 0.7779,
+    "cps": 0.803,
     "mena": false
    },
    {
@@ -658,7 +667,7 @@
     "hours": 142.071,
     "cmds": 0.581,
     "gpu": "H200",
-    "cps": 0.8768,
+    "cps": 0.9005,
     "mena": false
    },
    {
@@ -667,7 +676,7 @@
     "hours": 163.018,
     "cmds": 0.5779,
     "gpu": "A800",
-    "cps": 0.9116,
+    "cps": 0.935,
     "mena": false
    },
    {
@@ -676,7 +685,7 @@
     "hours": 80.178,
     "cmds": 0.5562,
     "gpu": "H200",
-    "cps": 0.7203,
+    "cps": 0.7465,
     "mena": false
    },
    {
@@ -685,7 +694,7 @@
     "hours": 24.173,
     "cmds": 0.5535,
     "gpu": "H200",
-    "cps": 0.3999,
+    "cps": 0.4248,
     "mena": false
    }
   ],
@@ -700,7 +709,7 @@
     "mb_per_atom": 0.049,
     "atoms_per_ms": 37.7,
     "atoms_per_s": 37735,
-    "cps": 0.8739,
+    "cps": 0.8969,
     "gpu": "M3 Max",
     "hardware": "Apple M3 Max 36 GB laptop (300 GB/s), fused Metal FP32, 32,768 atoms; 0.049 MB/atom live GPU memory (0.038 MB/atom low-memory; 0.103 MB/atom uncapped driver)",
     "mena": true
@@ -750,7 +759,7 @@
     "mb_per_atom": 2.44,
     "atoms_per_ms": 11.5,
     "atoms_per_s": 11500,
-    "cps": 0.637,
+    "cps": 0.6623,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB server GPU (4,000 GB/s)",
     "mena": false
@@ -760,7 +769,7 @@
     "mb_per_atom": 3.19,
     "atoms_per_ms": 27.8,
     "atoms_per_s": 27800,
-    "cps": 0.7136,
+    "cps": 0.7389,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB server GPU (4,000 GB/s)",
     "mena": false
@@ -770,7 +779,7 @@
     "mb_per_atom": 3.83,
     "atoms_per_ms": 52.2,
     "atoms_per_s": 52200,
-    "cps": 0.4703,
+    "cps": 0.5051,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB server GPU (4,000 GB/s)",
     "mena": false
@@ -780,7 +789,7 @@
     "mb_per_atom": 3.83,
     "atoms_per_ms": 18.2,
     "atoms_per_s": 18200,
-    "cps": 0.7549,
+    "cps": 0.7828,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB server GPU (4,000 GB/s)",
     "mena": false
@@ -800,7 +809,7 @@
     "mb_per_atom": 7.79,
     "atoms_per_ms": 11.6,
     "atoms_per_s": 11600,
-    "cps": 0.8946,
+    "cps": 0.9176,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB / RTX PRO 6000 Blackwell (dpa4-air preset)",
     "mena": false
@@ -850,7 +859,7 @@
     "mb_per_atom": 31.75,
     "atoms_per_ms": 1.4,
     "atoms_per_s": 1400,
-    "cps": 0.7203,
+    "cps": 0.7465,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB server GPU (4,000 GB/s)",
     "mena": false
@@ -860,7 +869,7 @@
     "mb_per_atom": 47.62,
     "atoms_per_ms": 3.35,
     "atoms_per_s": 3350,
-    "cps": 0.7303,
+    "cps": 0.7579,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB server GPU (4,000 GB/s)",
     "mena": false
@@ -890,7 +899,7 @@
     "mb_per_atom": 96.0,
     "atoms_per_ms": 0.37,
     "atoms_per_s": 370,
-    "cps": 0.3999,
+    "cps": 0.4248,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB server GPU (4,000 GB/s)",
     "mena": false
@@ -910,7 +919,7 @@
     "mb_per_atom": 187.5,
     "atoms_per_ms": 0.055,
     "atoms_per_s": 55,
-    "cps": 0.7779,
+    "cps": 0.803,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB server GPU (4,000 GB/s)",
     "mena": false
@@ -920,7 +929,7 @@
     "mb_per_atom": 333.33,
     "atoms_per_ms": 0.43,
     "atoms_per_s": 430,
-    "cps": 0.8297,
+    "cps": 0.8548,
     "gpu": "H20 96GB",
     "hardware": "NVIDIA H20 96 GB server GPU (4,000 GB/s)",
     "mena": false
@@ -1013,52 +1022,220 @@
   "title": "Matbench Discovery accuracy (CPS) vs. training compute (GPU-hours)",
   "badge": "48.5 GPU-h single-GPU Pareto knee",
   "rows": [
-   { "name": "Mena-LAM-6", "gpu_h": 48.5, "cps": 0.8739, "mena": true, "scope": "7.98M multi-domain (1× RTX PRO 6000)" },
-   { "name": "Mena-LAM-preview", "gpu_h": 30.5, "cps": 0.8491, "mena": true, "scope": "6.37M multi-domain (1× A100)" },
-   { "name": "DPA-4.1-Max", "gpu_h": 3558.0, "cps": 0.913, "mena": false, "scope": "99M OAM crystals + PFT" },
-   { "name": "Prophet", "gpu_h": 17670.0, "cps": 0.9116, "mena": false, "scope": "62M OAM crystals" },
-   { "name": "EquFlashV2", "gpu_h": 1600.0, "cps": 0.9072, "mena": false, "scope": "45M OAM crystals" },
-   { "name": "EqV3-OAM", "gpu_h": 5674.0, "cps": 0.9023, "mena": false, "scope": "30M OAM crystals" },
-   { "name": "GRACE-3L", "gpu_h": 1984.0, "cps": 0.8999, "mena": false, "scope": "42M OAM crystals" },
-   { "name": "PET-XL", "gpu_h": 20480.0, "cps": 0.8985, "mena": false, "scope": "OAM crystals" },
-   { "name": "DPA-4.1-Air", "gpu_h": 227.6, "cps": 0.8932, "mena": false, "scope": "5.2M OAM crystals" },
-   { "name": "TACE-L", "gpu_h": 840.0, "cps": 0.8893, "mena": false, "scope": "OAM crystals" },
-   { "name": "UMA-M-1.1", "gpu_h": 129024.0, "cps": 0.889, "mena": false, "scope": "1.4B multi-domain" },
-   { "name": "UMA-S-1.1", "gpu_h": 46080.0, "cps": 0.878, "mena": false, "scope": "150M multi-domain" },
-   { "name": "SevenNet-Omni", "gpu_h": 6400.0, "cps": 0.8735, "mena": false, "scope": "55M multi-domain" },
-   { "name": "MACE-SOYO-OAM", "gpu_h": 350.0, "cps": 0.8735, "mena": false, "scope": "OAM crystals" },
-   { "name": "NequIP-OAM-L", "gpu_h": 400.0, "cps": 0.8702, "mena": false, "scope": "9.6M OAM crystals" },
-   { "name": "TACE-M", "gpu_h": 960.0, "cps": 0.8665, "mena": false, "scope": "OAM crystals" },
-   { "name": "ORB v3", "gpu_h": 1000.0, "cps": 0.8606, "mena": false, "scope": "25.5M OAM crystals" },
-   { "name": "Allegro-OAM-L", "gpu_h": 1200.0, "cps": 0.8404, "mena": false, "scope": "OAM crystals" },
-   { "name": "DPA-4-Pro-MP", "gpu_h": 2160.0, "cps": 0.8404, "mena": false, "scope": "MPtrj" },
-   { "name": "EqV3-MP", "gpu_h": 1070.0, "cps": 0.8297, "mena": false, "scope": "MPtrj" },
-   { "name": "MatRIS-10M", "gpu_h": 5440.0, "cps": 0.7779, "mena": false, "scope": "MPtrj" },
-   { "name": "MACE-SOYO-MP", "gpu_h": 120.0, "cps": 0.7631, "mena": false, "scope": "MPtrj" },
-   { "name": "Eqnorm-MP", "gpu_h": 2000.0, "cps": 0.7556, "mena": false, "scope": "MPtrj" },
-   { "name": "Nequix-PFT", "gpu_h": 140.0, "cps": 0.7549, "mena": false, "scope": "0.7M MPtrj" },
-   { "name": "NequIP-MP-L", "gpu_h": 288.0, "cps": 0.7303, "mena": false, "scope": "MPtrj" },
-   { "name": "DPA-4.1C-Air", "gpu_h": 19.81, "cps": 0.7255, "mena": false, "scope": "0.4M 1-hop OAM" },
-   { "name": "Allegro-MP-L", "gpu_h": 400.0, "cps": 0.7203, "mena": false, "scope": "MPtrj" },
-   { "name": "HIENet", "gpu_h": 2888.0, "cps": 0.707, "mena": false, "scope": "MPtrj" }
+   {
+    "name": "Mena-LAM-6",
+    "gpu_h": 48.5,
+    "cps": 0.8969,
+    "mena": true,
+    "scope": "8.48M multi-domain (1× RTX PRO 6000; ~20 h materials)"
+   },
+   {
+    "name": "Mena-LAM-preview",
+    "gpu_h": 30.5,
+    "cps": 0.8491,
+    "mena": true,
+    "scope": "6.37M multi-domain (1× A100)"
+   },
+   {
+    "name": "DPA-4.1-Max",
+    "gpu_h": 3558.0,
+    "cps": 0.9378,
+    "mena": false,
+    "scope": "99M OAM crystals + PFT"
+   },
+   {
+    "name": "Prophet",
+    "gpu_h": 17670.0,
+    "cps": 0.935,
+    "mena": false,
+    "scope": "62M OAM crystals"
+   },
+   {
+    "name": "EquFlashV2",
+    "gpu_h": 1600.0,
+    "cps": 0.9312,
+    "mena": false,
+    "scope": "45M OAM crystals"
+   },
+   {
+    "name": "EqV3-OAM",
+    "gpu_h": 5674.0,
+    "cps": 0.9274,
+    "mena": false,
+    "scope": "30M OAM crystals"
+   },
+   {
+    "name": "GRACE-3L",
+    "gpu_h": 1984.0,
+    "cps": 0.9206,
+    "mena": false,
+    "scope": "42M OAM crystals"
+   },
+   {
+    "name": "PET-XL",
+    "gpu_h": 20480.0,
+    "cps": 0.9238,
+    "mena": false,
+    "scope": "OAM crystals"
+   },
+   {
+    "name": "DPA-4.1-Air",
+    "gpu_h": 227.6,
+    "cps": 0.9176,
+    "mena": false,
+    "scope": "5.2M OAM crystals"
+   },
+   {
+    "name": "TACE-L",
+    "gpu_h": 840.0,
+    "cps": 0.9137,
+    "mena": false,
+    "scope": "OAM crystals"
+   },
+   {
+    "name": "UMA-M-1.1",
+    "gpu_h": 129024.0,
+    "cps": 0.889,
+    "mena": false,
+    "scope": "1.4B multi-domain"
+   },
+   {
+    "name": "UMA-S-1.1",
+    "gpu_h": 46080.0,
+    "cps": 0.878,
+    "mena": false,
+    "scope": "150M multi-domain"
+   },
+   {
+    "name": "SevenNet-Omni",
+    "gpu_h": 6400.0,
+    "cps": 0.8967,
+    "mena": false,
+    "scope": "55M multi-domain"
+   },
+   {
+    "name": "MACE-SOYO-OAM",
+    "gpu_h": 350.0,
+    "cps": 0.8974,
+    "mena": false,
+    "scope": "OAM crystals"
+   },
+   {
+    "name": "NequIP-OAM-L",
+    "gpu_h": 400.0,
+    "cps": 0.8941,
+    "mena": false,
+    "scope": "9.6M OAM crystals"
+   },
+   {
+    "name": "TACE-M",
+    "gpu_h": 960.0,
+    "cps": 0.8665,
+    "mena": false,
+    "scope": "OAM crystals"
+   },
+   {
+    "name": "ORB v3",
+    "gpu_h": 1000.0,
+    "cps": 0.8903,
+    "mena": false,
+    "scope": "25.5M OAM crystals"
+   },
+   {
+    "name": "Allegro-OAM-L",
+    "gpu_h": 1200.0,
+    "cps": 0.8645,
+    "mena": false,
+    "scope": "OAM crystals"
+   },
+   {
+    "name": "DPA-4-Pro-MP",
+    "gpu_h": 2160.0,
+    "cps": 0.8647,
+    "mena": false,
+    "scope": "MPtrj"
+   },
+   {
+    "name": "EqV3-MP",
+    "gpu_h": 1070.0,
+    "cps": 0.8548,
+    "mena": false,
+    "scope": "MPtrj"
+   },
+   {
+    "name": "MatRIS-10M",
+    "gpu_h": 5440.0,
+    "cps": 0.803,
+    "mena": false,
+    "scope": "MPtrj"
+   },
+   {
+    "name": "MACE-SOYO-MP",
+    "gpu_h": 120.0,
+    "cps": 0.7895,
+    "mena": false,
+    "scope": "MPtrj"
+   },
+   {
+    "name": "Eqnorm-MP",
+    "gpu_h": 2000.0,
+    "cps": 0.7822,
+    "mena": false,
+    "scope": "MPtrj"
+   },
+   {
+    "name": "Nequix-PFT",
+    "gpu_h": 140.0,
+    "cps": 0.7828,
+    "mena": false,
+    "scope": "0.7M MPtrj"
+   },
+   {
+    "name": "NequIP-MP-L",
+    "gpu_h": 288.0,
+    "cps": 0.7579,
+    "mena": false,
+    "scope": "MPtrj"
+   },
+   {
+    "name": "DPA-4.1C-Air",
+    "gpu_h": 19.81,
+    "cps": 0.7507,
+    "mena": false,
+    "scope": "0.4M 1-hop OAM"
+   },
+   {
+    "name": "Allegro-MP-L",
+    "gpu_h": 400.0,
+    "cps": 0.7465,
+    "mena": false,
+    "scope": "MPtrj"
+   },
+   {
+    "name": "HIENet",
+    "gpu_h": 2888.0,
+    "cps": 0.7314,
+    "mena": false,
+    "scope": "MPtrj"
+   }
   ],
   "note": "Up and to the left is better (higher CPS, fewer GPU-hours).",
   "source": "Matbench Discovery leaderboard & published model cards (reported GPU-hours)."
  },
  "lam6_materials_benchmarks": {
   "title": "Mena-LAM-6 (lam6-v1): 5-Pillar Matbench Discovery & Solid-State Benchmarks",
-  "badge": "CPS 0.874 · 48.5 GPU-h · strict IEEE FP32",
+  "badge": "CPS 0.897 · #1 MD speed · 48.5 GPU-h",
   "facts": {
-   "Combined Performance (CPS)": "0.8739 (48.5 GPU-h on 1× RTX PRO 6000; #16 overall, matches SevenNet-Omni & MACE-SOYO-OAM, beats NequIP-OAM-L 0.870 & ORB v3 0.861)",
-   "Discovery (WBM-257k, uniq.)": "F1 = 0.9037, MAE = 20.56 meV/atom, DAF = 5.937, 0/256,963 fails (all 256,963 relaxed in 278.2 s = 923.6 cryst/s, 2.26 GB VRAM)",
-   "Phonons (PhononDB-103)": "κ_SRME = 0.1824 (−40.5% vs. lam-400k), 0/103 imaginary modes, spectrum w1 = 0.1153 THz",
-   "Geometry Optimization": "RMSD = 0.0623 Å, 81.89% symmetry match (moyopy symprec=1e-2; 69.17% at 1e-5)",
-   "DynaMat MD (CMDS, 17×80k)": "CMDS = 0.7770 (#2 active) in 2,613.9 s (43.6 min, #1 active speed), 0.456 GB peak VRAM",
-   "Diatomics (CDS, 92×119)": "CDS = 0.7606 (+0.244 vs. lam-400k) in 21.1 s (518.6 calls/s, 0.199 GB VRAM), 80/81 vib freq",
+   "Combined Performance (CPS)": "0.8969 (48.5 GPU-h on 1× RTX PRO 6000; ~20 h materials; matches MACE-SOYO-OAM 0.8974 & SevenNet-Omni-i12 0.8967, beats NequIP-OAM-L 0.8941 & ORB v3 0.8903)",
+   "Discovery (WBM-257k, uniq.)": "F1 = 0.909, MAE = 20 meV/atom, DAF = 5.987, 0 missing (full set F1 = 0.892, MAE = 19 meV/atom; 256,963 relaxed in 278.2 s = 923.6 cryst/s, 2.26 GB VRAM)",
+   "Phonons (PhononDB-103)": "κ_SRME = 0.1824 (−40.5% vs. lam-400k), 0/103 imaginary modes, spectrum w1 = 0.1153 THz (1,523 s, #1 timed)",
+   "Geometry Optimization": "RMSD AUC = 0.7891, 81.89% symmetry match (moyopy symprec=1e-2; 69.15% at 1e-5)",
+   "DynaMat MD (CMDS, 17×80k)": "CMDS = 0.7770 (#2 overall) in 2,613.9 s (43.6 min, #1 of 47 timed), 0.456 GB peak VRAM",
+   "Diatomics (CDS, 92×119)": "CDS = 0.7606 (+0.244 vs. lam-400k) in 21.1 s (#2 of 48 timed, 0.199 GB VRAM), 80/81 vib freq",
    "MDR-442 & X23 crystals": "MDR-442 Hessian col.rel = 0.044 (−58% vs. lam-400k); X23 = 7.69 kJ/mol (ML-PEG 0.9231)",
    "STFC ML-PEG #1 suites": "Relastab 0.9750, Li-diffusion NEB 0.9635, bulk-metal E(V) 0.9287, 3dTMV 0.8017"
   },
-  "note": "Single 7.98M-param checkpoint evaluated in strict IEEE FP32 (allow_tf32=False, zero BF16/FP16) with lot='mp' + MP2020 +U, validated in upstream matbench-discovery.",
+  "note": "Single 8.48M-param checkpoint (7.35M shared trunk) evaluated in strict IEEE FP32 (allow_tf32=False, zero BF16/FP16) with lot='mp' + MP2020 +U, validated in upstream matbench-discovery.",
   "source": "Matbench Discovery 5-task evaluation (2026-11-20 & 2026-11-22 RTX PRO 6000), MDR-442, X23, and STFC ML-PEG."
  },
  "lam6_speed_scaling": {

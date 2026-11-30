@@ -2,7 +2,7 @@
 
 from importlib import import_module
 
-TASKS = ("singlepoint", "relax", "md", "vibrations", "phonons", "neb", "benchmark")
+TASKS = ("singlepoint", "relax", "md", "vibrations", "phonons", "neb", "conformers", "benchmark")
 
 
 def load(task: str):

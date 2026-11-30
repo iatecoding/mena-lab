@@ -27,6 +27,7 @@ export class Viewer {
   constructor(container) {
     this.yaw = 0.55; this.pitch = -0.35; this.zoom = 1; this.rep = 1;
     this.frames = []; this.cell = null; this.modes = null; this.f = 0; this.mode = -1; this.phase = 0;
+    this.frameSelectorLabel = null; this.frameSel = null;
     this.playing = false; this.interval = 700; this.showForces = false; this.showLabels = false; this.showDipole = true;
     this.colorMode = 'element'; this.colorModes = [{ id: 'element', label: 'Element' }]; this.colorRanges = {};
     this.hoverAtom = -1; this._hit = null;
@@ -88,6 +89,7 @@ export class Viewer {
   show(data, opts = {}) {
     this.stop();
     this.frames = (data && data.frames) || []; this.cell = (data && data.cell) || null; this.modes = (data && data.modes && data.modes.length) ? data.modes : null;
+    this.frameSelectorLabel = (data && data.frame_selector) || null;
     this.f = opts.frame === 'last' ? Math.max(0, this.frames.length - 1) : 0; this.mode = -1; this.bonds = new Map(); this._fit = null;
     this.hoverAtom = -1; this._hit = null; this.inspect.hidden = true;
     const n = this.frames.length ? this.frames[0].symbols.length : 0;
@@ -136,11 +138,21 @@ export class Viewer {
     this.bar.hidden = false;
     if (this.frames.length > 1) {
       this.playBtn = el('button', { class: 'btn small', type: 'button', 'aria-label': 'Play', onclick: () => this.toggle() }, 'Play');
-      this.slider = el('input', { type: 'range', min: 0, max: this.frames.length - 1, value: this.f, 'aria-label': 'Frame', oninput: () => { this.f = +this.slider.value; this.updateInspect(); this.schedule(); } });
+      this.slider = el('input', { type: 'range', min: 0, max: this.frames.length - 1, value: this.f, 'aria-label': 'Frame', oninput: () => {
+        this.f = +this.slider.value;
+        if (this.frameSel) this.frameSel.value = String(this.f);
+        this.updateInspect(); this.schedule();
+      } });
       this.count = el('span', { class: 'vcount' });
       this.bar.append(el('button', { class: 'btn small', type: 'button', 'aria-label': 'Previous frame', onclick: () => this.step(-1) }, '‹'), this.playBtn,
         el('button', { class: 'btn small', type: 'button', 'aria-label': 'Next frame', onclick: () => this.step(1) }, '›'), this.slider, this.count);
-    } else this.slider = null;
+      if (this.frameSelectorLabel) {
+        const sel = el('select', { class: 'vframe-sel', 'aria-label': `Select ${this.frameSelectorLabel}`, onchange: () => this.setFrame(+sel.value) },
+          ...this.frames.map((q, i) => el('option', { value: i, selected: i === this.f }, q.label || `#${i + 1}`)));
+        this.frameSel = sel;
+        this.bar.append(el('label', { class: 'vctl' }, this.frameSelectorLabel + ' ', sel));
+      } else this.frameSel = null;
+    } else { this.slider = null; this.frameSel = null; }
     if (this.colorModes && this.colorModes.length > 1) {
       const sel = el('select', { 'aria-label': 'Color atoms by', onchange: () => {
         this.colorMode = sel.value;
@@ -172,6 +184,16 @@ export class Viewer {
     );
   }
   setMode(i) { if (!this.modeSel) return; this.modeSel.value = i; this.modeSel.dispatchEvent(new Event('change')); }
+  setFrame(i) {
+    if (i < 0 || i >= this.frames.length) return;
+    this.stop();
+    this.f = i;
+    if (this.slider) this.slider.value = this.f;
+    if (this.frameSel) this.frameSel.value = String(this.f);
+    if (this.playBtn) { this.playBtn.textContent = 'Play'; this.playBtn.setAttribute('aria-label', 'Play'); }
+    this.updateInspect();
+    this.schedule();
+  }
   buildLegend() {
     clear(this.legend);
     this.legend.hidden = this.colorMode !== 'element';
@@ -239,7 +261,7 @@ export class Viewer {
       else if (this.frames.length > 1 && (e.key === ',' || e.key === '.')) { e.preventDefault(); this.step(e.key === ',' ? -1 : 1); }
     });
   }
-  step(d) { const n = this.frames.length; this.f = (this.f + d + n) % n; if (this.slider) this.slider.value = this.f; this._last = performance.now(); this.updateInspect(); this.schedule(); }
+  step(d) { const n = this.frames.length; this.f = (this.f + d + n) % n; if (this.slider) this.slider.value = this.f; if (this.frameSel) this.frameSel.value = String(this.f); this._last = performance.now(); this.updateInspect(); this.schedule(); }
   toggle() {
     this.playing = !this.playing;
     this.playBtn.textContent = this.playing ? 'Pause' : 'Play'; this.playBtn.setAttribute('aria-label', this.playing ? 'Pause' : 'Play');
@@ -254,6 +276,7 @@ export class Viewer {
       if (this.playing && this.frames.length > 1 && t - (this._last || 0) >= this.interval) {
         this._last = t; this.f = (this.f + 1) % this.frames.length;
         if (this.slider) this.slider.value = this.f;
+        if (this.frameSel) this.frameSel.value = String(this.f);
         this.updateInspect();
       }
       if (this.mode >= 0) this.phase = t / 1000 * Math.PI * 2 * 0.9;
