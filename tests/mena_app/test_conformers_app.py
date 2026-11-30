@@ -262,7 +262,7 @@ def test_conformers_cli_alias_export_and_python_ast(tmp_path: Path):
     # Python script export is valid Python AST referencing `search_conformers`
     an = structures.analyze(structures.load(sp["structure"]))
     dec = routing.route(sp, an, ["cpu", "mps"], 32.0, CAL, LAM5_M)
-    py_code = export.to_python(sp, {"analysis": an, "model": LAM5_M, "decision": dec}, "0.1.1")
+    py_code = export.to_python(sp, {"analysis": an, "model": LAM5_M, "decision": dec}, "0.2.0")
     ast.parse(py_code)
     assert "from lam4.calc.conformers import search_conformers" in py_code
     assert "solvent='water'" in py_code
