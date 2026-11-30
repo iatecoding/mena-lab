@@ -78,7 +78,7 @@ Mena-LAM moves messages along edges without storing per-edge tensors, so memory 
 
 | What you run | Hardware | Time |
 |---|---|---|
-| DynaMat MD: 17 crystals × 80,000 NVT steps | 1× RTX PRO 6000 | **43.6 min**, 0.46 GB peak VRAM (fastest on Matbench Discovery; 4.1× faster than MACE-SOYO-OAM on the same GPU) |
+| DynaMat MD: 17 crystals × 80,000 NVT steps | 1× RTX PRO 6000 | **43.6 min**, 0.46 GB peak VRAM (fastest on Matbench Discovery; 4.8× faster than DPA-4.1-Air-OAM on the same GPU) |
 | Relax all 256,963 WBM crystals (batched FIRE) | 1× RTX PRO 6000 | **4 min 38 s** (924 crystals/s) |
 | 12,000 torsion-scan points (TorsionNet500) | Apple M3 Max laptop | **10.8 s** |
 | Full Hessian and IR spectrum of a 212-atom peptide helix | Apple M3 Max laptop | **22 s** |
@@ -227,7 +227,7 @@ In v1, `mena extopt` evaluates gas-phase conservative energies and analytical gr
 
 ## Full benchmarks
 
-- **Matbench Discovery (Mena-LAM-6):** CPS 0.897 (F1 0.909, κ<sub>SRME</sub> 0.182 with 0/103 imaginary modes, RMSD AUC 0.789), trained in 48.5 single-GPU hours (about 20 h of it on materials). DynaMat MD ran in 43.6 min, 4.1× faster than MACE-SOYO-OAM and 4.8× faster than DPA-4.1-Air-OAM on the same RTX PRO 6000, and 57–196× faster than the top-10 models.
+- **Matbench Discovery (Mena-LAM-6):** CPS 0.897 (F1 0.909, κ<sub>SRME</sub> 0.182 with 0/103 imaginary modes, RMSD AUC 0.789), trained in 48.5 single-GPU hours (about 20 h of it on materials). DynaMat MD ran in 43.6 min, 4.8× faster than DPA-4.1-Air-OAM on the same RTX PRO 6000 and 4.1× faster than MACE-SOYO-OAM (timed on an H200 NVL), and 57–196× faster than the top-10 models.
 - **Molecules (Mena-LAM-s):** PLF547 0.297 kcal/mol vs. CCSD(T), first among published models on the ML-PEG leaderboard. The chart below adds speed and memory on an M3 Max laptop up to 16,384 atoms.
 
 <picture>
