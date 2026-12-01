@@ -1,11 +1,22 @@
 cff-version: 1.2.0
-message: "A paper is in preparation. Until then, please cite this repository (Mena-Lab) and name the model you used."
+message: "If you use Mena-Lab or any of the Mena-LAM weights in your work, please cite the ChemRxiv preprint below and specify the model and level of theory used."
 title: "Mena-Lab: Mena machine-learned interatomic potentials"
 type: software
 authors:
   - family-names: "Viola"
     given-names: "Francesco"
 repository-code: "https://github.com/iatecoding/mena-lab"
+url: "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1"
 license: Apache-2.0
 version: 0.2.0
-date-released: 2026-11-30
+date-released: 2026-12-01
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Viola"
+      given-names: "Francesco"
+  title: "MENA-LAM: Minimal Edge Node Centric Architecture for Fast, Compact, Multi-LoT Atomistic Models"
+  journal: "ChemRxiv"
+  year: 2026
+  doi: "10.26434/chemrxiv.15013103/v1"
+  url: "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1"

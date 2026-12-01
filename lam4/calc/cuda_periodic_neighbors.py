@@ -1,4 +1,4 @@
-"""Opt-in CUDA neighbor search for large axis-aligned periodic boxes."""
+"""CUDA neighbor search for large axis-aligned periodic boxes (LAM4_CUDA_PERIODIC_NEIGHBORS=0 disables)."""
 
 import math
 import os
@@ -122,6 +122,27 @@ std::vector<torch::Tensor> fill_periodic_csr(torch::Tensor pos, torch::Tensor bi
 """
 
 
+def _periodic_cuda_enabled() -> bool:
+    return os.environ.get("LAM4_CUDA_PERIODIC_NEIGHBORS", "1").strip().lower() not in ("0", "false", "off", "no")
+
+
+def _grid_dims(lengths: np.ndarray, cutoff: float) -> tuple[int, int, int] | None:
+    ratios = lengths / cutoff
+    if not ((ratios >= 3) & (ratios <= _MAX_GRID_BINS)).all():
+        return None
+    # Keep bin width strictly > cutoff whenever n_bins >= 4 so FP64 ULP rounding on unwrapped coords cannot miss a pair.
+    nx, ny, nz = (max(3, int(float(length) / (cutoff * (1.0 + 1e-9)))) for length in lengths)
+    if nx * ny * nz > _MAX_GRID_BINS:
+        return None
+    return nx, ny, nz
+
+
+def _clear_cuda_oom(device: torch.device) -> None:
+    if device.type == "cuda" and torch.cuda.is_available():
+        with torch.cuda.device(device):
+            torch.cuda.empty_cache()
+
+
 def build_periodic_edges_cuda(
     positions: np.ndarray,
     cell: np.ndarray | None,
@@ -132,8 +153,9 @@ def build_periodic_edges_cuda(
 ) -> tuple[Tensor, Tensor] | None:
     """Build receiver-sorted full edges and lattice shifts, or defer to Vesin.
 
-    This opt-in route is for orthorhombic cells with at least three bins per
-    periodic axis. Each pair can have at most one image within the cutoff.
+    Applies to orthorhombic cells with at least three bins per periodic axis
+    (each pair has at most one image within the cutoff). Disable with
+    `LAM4_CUDA_PERIODIC_NEIGHBORS=0`.
     """
     if dtype not in (torch.float32, torch.float64):
         return None
@@ -143,6 +165,7 @@ def build_periodic_edges_cuda(
             _, edge_index, shift = result
             return edge_index, shift.to(dtype=dtype)
     except torch.OutOfMemoryError:
+        _clear_cuda_oom(device)
         return None
     return None
 
@@ -161,6 +184,7 @@ def build_periodic_csr_cuda(
             rows, send, shift = result
             return rows.to(torch.int32), send, shift
     except torch.OutOfMemoryError:
+        _clear_cuda_oom(device)
         return None
     return None
 
@@ -174,7 +198,7 @@ def _search_periodic_neighbors(
     *,
     csr: bool,
 ) -> tuple[Tensor, Tensor, Tensor] | None:
-    if os.environ.get('LAM4_CUDA_PERIODIC_NEIGHBORS') != '1' or device.type != 'cuda':
+    if device.type != "cuda" or not _periodic_cuda_enabled():
         return None
     if cell is None or not all(pbc) or not 1024 <= len(positions) <= 100_000:
         return None
@@ -183,13 +207,11 @@ def _search_periodic_neighbors(
     lengths = np.diag(cell)
     if not np.isfinite(lengths).all() or not np.array_equal(cell, np.diag(lengths)):
         return None
-    ratios = lengths / cutoff
-    if not ((ratios >= 3) & (ratios <= _MAX_GRID_BINS)).all():
+    grid = _grid_dims(lengths, cutoff)
+    if grid is None or not np.isfinite(positions).all():
         return None
-    nx, ny, nz = map(int, ratios)
+    nx, ny, nz = grid
     size = nx * ny * nz
-    if size > _MAX_GRID_BINS or not np.isfinite(positions).all():
-        return None
     centered, _ = center_positions_f64(positions)
     # Bound the image shifts to small integers exactly representable in FP32.
     if not (np.abs(centered) <= lengths * 16384).all():

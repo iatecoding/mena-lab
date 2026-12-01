@@ -13,8 +13,27 @@ from lam4.calc.physics import build_edge_tensors
 from lam4.kernels.cuda_ext import cuda_ext_enabled
 
 
+def test_periodic_cuda_search_env_default_and_opt_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LAM4_CUDA_PERIODIC_NEIGHBORS", raising=False)
+    assert cuda_periodic_neighbors._periodic_cuda_enabled() is True
+    for off in ("0", "false", "OFF", "no"):
+        monkeypatch.setenv("LAM4_CUDA_PERIODIC_NEIGHBORS", off)
+        assert cuda_periodic_neighbors._periodic_cuda_enabled() is False
+        pos = np.zeros((1024, 3))
+        cell = np.diag([36.0, 38.0, 40.0])
+        assert build_periodic_edges_cuda(pos, cell, (True, True, True), 10.0, torch.float32, torch.device("cuda")) is None
+        assert build_periodic_csr_cuda(pos, cell, (True, True, True), 10.0, torch.device("cuda")) is None
+
+
+def test_periodic_cuda_grid_dims_safety_margin() -> None:
+    assert cuda_periodic_neighbors._grid_dims(np.array([36.0, 36.0, 36.0]), 12.0) == (3, 3, 3)
+    assert cuda_periodic_neighbors._grid_dims(np.array([48.0, 48.0, 48.0]), 12.0) == (3, 3, 3)
+    assert cuda_periodic_neighbors._grid_dims(np.array([48.1, 60.0, 36.0]), 12.0) == (4, 4, 3)
+    assert cuda_periodic_neighbors._grid_dims(np.array([35.9, 48.0, 48.0]), 12.0) is None
+
+
 def test_periodic_cuda_search_declines_ineligible_geometry(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("LAM4_CUDA_PERIODIC_NEIGHBORS", "1")
+    monkeypatch.delenv("LAM4_CUDA_PERIODIC_NEIGHBORS", raising=False)
     pos = np.zeros((1024, 3))
     cell = np.diag([36.0, 38.0, 40.0])
     dev = torch.device("cuda")

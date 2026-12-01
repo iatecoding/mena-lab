@@ -6,8 +6,7 @@
 
 Mena-Lab runs fast machine-learned interatomic potentials for molecules, crystals, and surfaces on your own computer (Windows, macOS, Linux; CPU, NVIDIA GPU, or Apple Silicon). It includes a local web app, a command-line interface, and an ASE-compatible Python API.
 
-Paper link: https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1
-The paper above may be very useful if you have proprietary or closed dataset, considering the training sample efficiency of the model you can easily finetune it or retrain to suit your needs.
+**Paper:** [MENA-LAM on ChemRxiv](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1) (`10.26434/chemrxiv.15013103/v1`) — full architecture, training recipe, and benchmarks. If you work with proprietary or closed datasets, the model's training sample efficiency makes it straightforward to fine-tune or retrain for your own systems.
 
 - **Fast.** 555,000 atoms/s on crystals and 464,000 atoms/s on molecules on a single RTX PRO 6000, in strict FP32. On an Apple M3 Max laptop it does 98,600 atoms/s. Fastest DynaMat MD run on Matbench Discovery: 43.6 minutes in 0.46 GB of GPU memory.
 - **Accurate, light on memory, laptop-friendly.** Matbench Discovery CPS 0.897 (F1 0.909) on crystals and #1 on PLF547 protein–ligand interactions (0.297 kcal/mol vs. CCSD(T)) on molecules. A 32,768-atom silicon cell needs 0.35 GB of GPU memory, and 16,384-atom biomolecules run on a laptop GPU, so a laptop is enough for real systems.
@@ -20,7 +19,7 @@ It ships three compact checkpoints (26–35 MB) that download automatically on f
 - **Mena-LAM-s (`lam5-v1`)** — default for molecules and biomolecules; predicts partial charges, dipole, polarizability, and IR/Raman spectra.
 - **Mena-LAM-preview (`lam-400k`)** — earlier materials checkpoint kept for comparison.
 
-Everything runs on standard PyTorch with GPU acceleration on Apple Silicon and NVIDIA GPUs, and falls back cleanly to CPU without requiring a local CUDA compiler. The [technical report](docs/Mena-LAM-Technical-Report.pdf) describes the architecture and training.
+Everything runs on standard PyTorch with GPU acceleration on Apple Silicon and NVIDIA GPUs, and falls back cleanly to CPU without requiring a local CUDA compiler. The [ChemRxiv paper](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1) describes the architecture and training.
 
 ![Mena-Lab local web UI: Caffeine vibrations and IR/Raman spectrum, followed by CsSnI3 perovskite phonon band structure](docs/demo.gif)
 
@@ -38,10 +37,10 @@ pip install --upgrade https://github.com/iatecoding/mena-lab/archive/refs/heads/
 
 Requires Python 3.10 or newer. On an NVIDIA GPU, install the CUDA build of [PyTorch](https://pytorch.org/get-started/locally/) first.
 
-Set `LAM4_CUDA_PERIODIC_NEIGHBORS=1` to try GPU neighbor-list construction on NVIDIA GPUs with a CUDA compiler.
-The option applies to fully periodic, axis-aligned boxes with 1,024–100,000 atoms and each box length at least
-three times the search cutoff, including the neighbor skin. The default is unchanged. Unsupported inputs or a
-failed GPU list allocation use the existing neighbor search.
+On NVIDIA GPUs with a CUDA compiler, GPU neighbor-list construction is enabled automatically for fully periodic,
+axis-aligned boxes with 1,024–100,000 atoms and each box length at least three times the search cutoff (including
+the neighbor skin). Unsupported inputs or failed GPU allocations fall back cleanly to Vesin; set
+`LAM4_CUDA_PERIODIC_NEIGHBORS=0` to force Vesin.
 
 ## Quick start
 
@@ -248,7 +247,7 @@ In v1, `mena extopt` evaluates gas-phase conservative energies and analytical gr
   <img alt="Mena-LAM-s on molecules: protein–ligand interaction error 0.297 kcal/mol on PLF547 vs. CCSD(T); laptop GPU scaling up to 16,384 atoms on an Apple M3 Max" src="docs/molecules-light.svg" width="100%">
 </picture>
 
-The **Performance** tab in the web app has the full benchmark suite, including CPS vs. training compute, dense diamond scaling, and live speed and memory tests on your own hardware. Method details are in the [technical report](docs/Mena-LAM-Technical-Report.pdf).
+The **Performance** tab in the web app has the full benchmark suite, including CPS vs. training compute, dense diamond scaling, and live speed and memory tests on your own hardware. Method details are in the [ChemRxiv paper](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1).
 
 ## License
 
@@ -256,4 +255,15 @@ Code: [Apache-2.0](LICENSE). Model weights: [CC BY 4.0](LICENSE-WEIGHTS). Third-
 
 ## Citation
 
-If you use Mena-Lab or any of the Mena-LAM weights in your work, please cite this repository and specify the model (`Mena-LAM-6`, `Mena-LAM-s`, or `Mena-LAM-preview`) and level of theory used (see `CITATION.cff`).
+If you use Mena-Lab or any of the Mena-LAM weights in your work, please cite the [ChemRxiv preprint](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1) (see also [`CITATION.cff`](CITATION.cff)) and specify the model (`Mena-LAM-6`, `Mena-LAM-s`, or `Mena-LAM-preview`) and level of theory used:
+
+```bibtex
+@article{viola2026menalam,
+  title   = {MENA-LAM: Minimal Edge Node Centric Architecture for Fast, Compact, Multi-LoT Atomistic Models},
+  author  = {Viola, Francesco},
+  journal = {ChemRxiv},
+  year    = {2026},
+  doi     = {10.26434/chemrxiv.15013103/v1},
+  url     = {https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1}
+}
+```
