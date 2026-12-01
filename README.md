@@ -255,7 +255,7 @@ Code: [Apache-2.0](LICENSE). Model weights: [CC BY 4.0](LICENSE-WEIGHTS). Third-
 
 ## Citation
 
-If you use Mena-Lab or any of the Mena-LAM weights in your work, please cite the [ChemRxiv preprint](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1) (see also [`CITATION.cff`](CITATION.cff)) and specify the model (`Mena-LAM-6`, `Mena-LAM-s`, or `Mena-LAM-preview`) and level of theory used:
+If you use Mena-LAM, Mena-Lab, or build upon its architecture in your work, please cite the [ChemRxiv preprint](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1) (see also [`CITATION.cff`](CITATION.cff)):
 
 ```bibtex
 @article{viola2026menalam,
