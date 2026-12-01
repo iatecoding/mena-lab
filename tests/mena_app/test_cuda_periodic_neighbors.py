@@ -1,9 +1,12 @@
+from unittest.mock import Mock
+
 import numpy as np
 import pytest
 import torch
 from numpy.typing import NDArray
 from torch import Tensor
 
+from lam4.calc import cuda_periodic_neighbors, d3_nl_cache
 from lam4.calc.cuda_periodic_neighbors import build_periodic_csr_cuda, build_periodic_edges_cuda
 from lam4.calc.d3_nl_cache import d3_csr_periodic_list
 from lam4.calc.physics import build_edge_tensors
@@ -27,6 +30,26 @@ def _records(edges: Tensor, shifts: Tensor) -> NDArray[np.int64]:
     s = shifts.cpu().numpy().astype(np.int64)
     records = np.column_stack((i[1], i[0], s))
     return records[np.lexsort(tuple(records[:, k] for k in range(4, -1, -1)))]
+
+
+def _csr_records(rp: Tensor, send: Tensor, shift: Tensor) -> NDArray[np.int64]:
+    counts = rp[1:] - rp[:-1]
+    recv = torch.arange(len(counts), device=rp.device).repeat_interleave(counts, output_size=len(send))
+    return _records(torch.stack((send, recv)), shift)
+
+
+def test_periodic_cuda_search_declines_out_of_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    pos = np.zeros((1024, 3))
+    cell = np.diag([36.0, 38.0, 40.0])
+    pbc = (True, True, True)
+    dev = torch.device("cuda")
+    monkeypatch.setattr(cuda_periodic_neighbors, "_search_periodic_neighbors", Mock(side_effect=torch.OutOfMemoryError))
+    assert build_periodic_edges_cuda(pos, cell, pbc, 10.0, torch.float32, dev) is None
+    assert build_periodic_csr_cuda(pos, cell, pbc, 10.0, dev) is None
+
+    monkeypatch.setattr(cuda_periodic_neighbors, "_search_periodic_neighbors", Mock(side_effect=RuntimeError("kernel failed")))
+    with pytest.raises(RuntimeError, match="kernel failed"):
+        build_periodic_edges_cuda(pos, cell, pbc, 10.0, torch.float32, dev)
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
@@ -71,6 +94,39 @@ def test_d3_periodic_cuda_csr_matches_vesin(monkeypatch: pytest.MonkeyPatch, cut
         torch.testing.assert_close(actual, expected_tensor, rtol=0, atol=0)
     assert rp.dtype == send.dtype == torch.int32 and shift.dtype == torch.float32
     assert rp.shape == (len(pos) + 1,) and int(rp[0]) == 0 and int(rp[-1]) == len(send)
-    counts = rp[1:] - rp[:-1]
-    recv = torch.arange(len(pos), device=dev).repeat_interleave(counts, output_size=len(send))
-    np.testing.assert_array_equal(_records(torch.stack((send, recv)), shift), _records(*expected))
+    np.testing.assert_array_equal(_csr_records(rp, send, shift), _records(*expected))
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
+def test_periodic_cuda_cutoff_across_cell_boundary(monkeypatch: pytest.MonkeyPatch) -> None:
+    dev = torch.device("cuda")
+    if not cuda_ext_enabled(dev=dev):
+        pytest.skip("CUDA extensions unavailable")
+    pos = np.indices((11, 11, 9), dtype=np.float64).reshape(3, -1).T[:1024] * 2
+    eps = 2.0 ** -20
+    pos[:6] = [
+        [0, 2, 2], [28 + eps, 2, 2],
+        [0, 8, 2], [28, 8, 2],
+        [0, 14, 2], [28 - eps, 14, 2],
+    ]
+    cell = np.eye(3) * 32
+    pbc = (True, True, True)
+    expected = _records(*build_edge_tensors(pos, cell, pbc, 4.0, torch.float32))
+    assert (0, 1, -1, 0, 0) in map(tuple, expected)
+    assert (2, 3, -1, 0, 0) not in map(tuple, expected)
+    assert (4, 5, -1, 0, 0) not in map(tuple, expected)
+
+    monkeypatch.setenv("LAM4_CUDA_PERIODIC_NEIGHBORS", "1")
+    result = build_periodic_edges_cuda(pos, cell, pbc, 4.0, torch.float32, dev)
+    assert result is not None
+    np.testing.assert_array_equal(_records(*result), expected)
+
+    monkeypatch.setattr(cuda_periodic_neighbors, "_search_periodic_neighbors", Mock(side_effect=torch.OutOfMemoryError))
+    np.testing.assert_array_equal(
+        _records(*build_edge_tensors(pos, cell, pbc, 4.0, torch.float32, device=dev)), expected
+    )
+    monkeypatch.setattr(d3_nl_cache, "_get_triton_d3", Mock(return_value=None))
+    numbers = np.full(len(pos), 8, dtype=np.int64)
+    np.testing.assert_array_equal(
+        _csr_records(*d3_csr_periodic_list(numbers, pos, cell, pbc, 4.0, dev, skin=0)), expected
+    )

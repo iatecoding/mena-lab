@@ -11,6 +11,9 @@ from lam4.calc.precision_hygiene import center_positions_f64
 from lam4.core.consts import capturing
 from lam4.kernels.cuda_ext import cuda_ext_enabled, load_cuda_ext
 
+_MAX_GRID_BINS = 2_000_000  # About 32 MB across the dense boundary table and its indices.
+_MAX_DIRECTED_EDGES = 50_000_000  # About 1.4 GB across the widest native fill outputs.
+
 
 _KERNEL = r"""
 #include <torch/extension.h>
@@ -134,11 +137,14 @@ def build_periodic_edges_cuda(
     """
     if dtype not in (torch.float32, torch.float64):
         return None
-    result = _search_periodic_neighbors(positions, cell, pbc, cutoff, device, csr=False)
-    if result is None:
+    try:
+        result = _search_periodic_neighbors(positions, cell, pbc, cutoff, device, csr=False)
+        if result is not None:
+            _, edge_index, shift = result
+            return edge_index, shift.to(dtype=dtype)
+    except torch.OutOfMemoryError:
         return None
-    _, edge_index, shift = result
-    return edge_index, shift.to(dtype=dtype)
+    return None
 
 
 def build_periodic_csr_cuda(
@@ -149,11 +155,14 @@ def build_periodic_csr_cuda(
     device: torch.device,
 ) -> tuple[Tensor, Tensor, Tensor] | None:
     """Build int32 CSR offsets and senders with float32 image shifts, or defer to Vesin."""
-    result = _search_periodic_neighbors(positions, cell, pbc, cutoff, device, csr=True)
-    if result is None:
+    try:
+        result = _search_periodic_neighbors(positions, cell, pbc, cutoff, device, csr=True)
+        if result is not None:
+            rows, send, shift = result
+            return rows.to(torch.int32), send, shift
+    except torch.OutOfMemoryError:
         return None
-    rows, send, shift = result
-    return rows.to(torch.int32), send, shift
+    return None
 
 
 def _search_periodic_neighbors(
@@ -175,20 +184,22 @@ def _search_periodic_neighbors(
     if not np.isfinite(lengths).all() or not np.array_equal(cell, np.diag(lengths)):
         return None
     ratios = lengths / cutoff
-    if not ((ratios >= 3) & (ratios <= 2_000_000)).all():
+    if not ((ratios >= 3) & (ratios <= _MAX_GRID_BINS)).all():
         return None
     nx, ny, nz = map(int, ratios)
     size = nx * ny * nz
-    if size > 2_000_000 or not np.isfinite(positions).all() or capturing():
+    if size > _MAX_GRID_BINS or not np.isfinite(positions).all():
         return None
     centered, _ = center_positions_f64(positions)
     # Bound the image shifts to small integers exactly representable in FP32.
     if not (np.abs(centered) <= lengths * 16384).all():
         return None
-    name = 'lam4_cuda_periodic_neighbors'
-    if not cuda_ext_enabled(dev=device, ext_name=name):
-        return None
-    ext = load_cuda_ext(name, _DECLARATIONS, _KERNEL, ['count_periodic_edges', 'fill_periodic_edges', 'fill_periodic_csr'])
+    with torch.cuda.device(device):
+        if capturing() or not cuda_ext_enabled(dev=device):
+            return None
+        major, minor = torch.cuda.get_device_capability(device)
+        name = f'lam4_cuda_periodic_neighbors_sm{major}{minor}'
+        ext = load_cuda_ext(name, _DECLARATIONS, _KERNEL, ['count_periodic_edges', 'fill_periodic_edges', 'fill_periodic_csr'])
     if ext is None:
         return None
 
@@ -206,8 +217,7 @@ def _search_periodic_neighbors(
     counts = ext.count_periodic_edges(pos, bins, order, boundaries, *geometry)
     rows = torch.cat((counts.new_zeros(1, dtype=torch.int64), counts.cumsum(0, dtype=torch.int64)))
     edges = int(rows[-1])
-    # CSR consumers use 32-bit edge offsets. Do not allocate an unbounded GPU list.
-    if edges > 50_000_000:
+    if edges > _MAX_DIRECTED_EDGES:
         return None
     fill = ext.fill_periodic_csr if csr else ext.fill_periodic_edges
     indices, shift = fill(pos, bins, order, boundaries, rows, edges, *geometry)

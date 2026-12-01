@@ -265,6 +265,14 @@ def build_edge_tensors(
         edges = build_periodic_edges_cuda(pos_np, cell_np, pbc_flags, r_cut, dtype, device)
         if edges is not None:
             return edges
+    return build_vesin_edge_tensors(pos_np, cell_np, pbc_flags, r_cut, dtype, device=device)
+
+
+def build_vesin_edge_tensors(
+    pos_np: np.ndarray, cell_np: np.ndarray | None, pbc_flags: tuple[bool, bool, bool],
+    r_cut: float, dtype: torch.dtype, *, device: torch.device | None = None,
+) -> tuple[Tensor, Tensor]:
+    """Build sender/receiver indices and periodic image shifts with Vesin."""
     box = np.zeros((3, 3), dtype=np.float64) if cell_np is None else np.asarray(cell_np, dtype=np.float64)
     p = (bool(pbc_flags[0]), bool(pbc_flags[1]), bool(pbc_flags[2]))
     pos_c, _ = center_positions_f64(pos_np)

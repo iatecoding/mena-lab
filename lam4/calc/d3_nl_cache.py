@@ -176,9 +176,9 @@ def _build_raw_d3_csr(
         i_raw, j_raw = cached_vesin_nl(r_list).compute(points=center_positions_f64(pos_np)[0], box=np.zeros((3, 3)), periodic=p_t, quantities="ij")
         rp, send_i32 = td3.triton_build_csr_i32(*_pack_ij_i32(i_raw, j_raw, device), n)
         return rp, send_i32, None
-    from lam4.calc.physics import build_edge_tensors
+    from lam4.calc.physics import build_vesin_edge_tensors
 
-    ei, es = build_edge_tensors(pos_np, c_np if pbc_any else None, p_t, r_list, torch.float32, device=device)
+    ei, es = build_vesin_edge_tensors(pos_np, c_np if pbc_any else None, p_t, r_list, torch.float32, device=device)
     ei, shift_f32 = ei.to(device), (es.to(device=device, dtype=torch.float32).contiguous() if pbc_any else None)
     recv_i32, send_i32 = ei[1].to(torch.int32).contiguous(), ei[0].to(torch.int32).contiguous()
     rp = torch.zeros(n + 1, dtype=torch.int32, device=device)
