@@ -27,6 +27,7 @@ from lam4.calc.fragments import (  # noqa: F401
 from lam4.calc.open_mol_gpu import (  # noqa: F401
     OPEN_MOL_GPU_D3_CSR_MAX_ATOMS, OPEN_MOL_GPU_NL_MAX_ATOMS, build_open_mol_edges_gpu, eval_batched_open_mol_d3,
 )
+from lam4.calc.cuda_periodic_neighbors import build_periodic_edges_cuda
 from lam4.calc.precision_hygiene import center_positions_f64
 from lam4.calc.spectroscopy import (
     E_ANG_TO_DEBYE, IR_KM_MOL_FACTOR, build_energy_decomposition,
@@ -260,6 +261,18 @@ def build_edge_tensors(
     pos_np: np.ndarray, cell_np: np.ndarray | None, pbc_flags: tuple[bool, bool, bool],
     r_cut: float, dtype: torch.dtype, *, device: torch.device | None = None,
 ) -> tuple[Tensor, Tensor]:
+    if device is not None:
+        edges = build_periodic_edges_cuda(pos_np, cell_np, pbc_flags, r_cut, dtype, device)
+        if edges is not None:
+            return edges
+    return build_vesin_edge_tensors(pos_np, cell_np, pbc_flags, r_cut, dtype, device=device)
+
+
+def build_vesin_edge_tensors(
+    pos_np: np.ndarray, cell_np: np.ndarray | None, pbc_flags: tuple[bool, bool, bool],
+    r_cut: float, dtype: torch.dtype, *, device: torch.device | None = None,
+) -> tuple[Tensor, Tensor]:
+    """Build sender/receiver indices and periodic image shifts with Vesin."""
     box = np.zeros((3, 3), dtype=np.float64) if cell_np is None else np.asarray(cell_np, dtype=np.float64)
     p = (bool(pbc_flags[0]), bool(pbc_flags[1]), bool(pbc_flags[2]))
     pos_c, _ = center_positions_f64(pos_np)

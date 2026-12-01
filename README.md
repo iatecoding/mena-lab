@@ -38,6 +38,11 @@ pip install --upgrade https://github.com/iatecoding/mena-lab/archive/refs/heads/
 
 Requires Python 3.10 or newer. On an NVIDIA GPU, install the CUDA build of [PyTorch](https://pytorch.org/get-started/locally/) first.
 
+Set `LAM4_CUDA_PERIODIC_NEIGHBORS=1` to try GPU neighbor-list construction on NVIDIA GPUs with a CUDA compiler.
+The option applies to fully periodic, axis-aligned boxes with 1,024–100,000 atoms and each box length at least
+three times the search cutoff, including the neighbor skin. The default is unchanged. Unsupported inputs or a
+failed GPU list allocation use the existing neighbor search.
+
 ## Quick start
 
 Launch the local web interface:
