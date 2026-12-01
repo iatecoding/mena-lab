@@ -122,6 +122,17 @@ def _build_raw_d3_csr(
     p_t = (bool(pbc_flags[0]), bool(pbc_flags[1]), bool(pbc_flags[2]))
     pbc_any = any(p_t)
     c_np = np.zeros((3, 3), dtype=np.float64) if cell_np is None else np.asarray(cell_np, dtype=np.float64)
+    if device.type == "cuda" and pbc_any:
+        from lam4.calc.cuda_periodic_neighbors import build_periodic_edges_cuda
+
+        edges = build_periodic_edges_cuda(pos_np, c_np, p_t, r_list, torch.float32, device)
+        if edges is not None:
+            ei, shift = edges
+            recv, send = ei[1].to(torch.int32), ei[0].to(torch.int32)
+            rp = recv.new_zeros(n + 1)
+            rows = torch.arange(n, dtype=torch.int32, device=device)
+            torch.searchsorted(recv, rows, right=True, out_int32=True, out=rp[1:])
+            return rp, send, shift
     if device.type == "cpu":
         from lam4.calc.physics import cached_vesin_nl
 
