@@ -6,6 +6,9 @@
 
 Mena-Lab runs fast machine-learned interatomic potentials for molecules, crystals, and surfaces on your own computer (Windows, macOS, Linux; CPU, NVIDIA GPU, or Apple Silicon). It includes a local web app, a command-line interface, and an ASE-compatible Python API.
 
+Paper link: https://chemrxiv.org/doi/full/10.26434/chemrxiv.15013103/v1
+The paper above may be very useful if you have proprietary or closed dataset, considering the training sample efficiency of the model you can easily finetune it or retrain to suit your needs.
+
 - **Fast.** 555,000 atoms/s on crystals and 464,000 atoms/s on molecules on a single RTX PRO 6000, in strict FP32. On an Apple M3 Max laptop it does 98,600 atoms/s. Fastest DynaMat MD run on Matbench Discovery: 43.6 minutes in 0.46 GB of GPU memory.
 - **Accurate, light on memory, laptop-friendly.** Matbench Discovery CPS 0.897 (F1 0.909) on crystals and #1 on PLF547 protein–ligand interactions (0.297 kcal/mol vs. CCSD(T)) on molecules. A 32,768-atom silicon cell needs 0.35 GB of GPU memory, and 16,384-atom biomolecules run on a laptop GPU, so a laptop is enough for real systems.
 - **You can see inside it.** Every energy splits into the model's physical terms (bonding network, Coulomb, polarization, dispersion, and with Mena-LAM-6 also Pauli overlap and spin exchange). The models also predict charges, dipoles, polarizabilities, HOMO–LUMO gaps, and maps of radical sites and steric strain, and the app says how far to trust each one.
