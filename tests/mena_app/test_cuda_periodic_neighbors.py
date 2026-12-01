@@ -4,7 +4,8 @@ import torch
 from numpy.typing import NDArray
 from torch import Tensor
 
-from lam4.calc.cuda_periodic_neighbors import build_periodic_edges_cuda
+from lam4.calc.cuda_periodic_neighbors import build_periodic_csr_cuda, build_periodic_edges_cuda
+from lam4.calc.d3_nl_cache import d3_csr_periodic_list
 from lam4.calc.physics import build_edge_tensors
 from lam4.kernels.cuda_ext import cuda_ext_enabled
 
@@ -18,6 +19,7 @@ def test_periodic_cuda_search_declines_ineligible_geometry(monkeypatch: pytest.M
     assert build_periodic_edges_cuda(pos, cell, (True, True, True), 13.0, torch.float32, dev) is None
     cell[0, 1] = 0.1
     assert build_periodic_edges_cuda(pos, cell, (True, True, True), 10.0, torch.float32, dev) is None
+    assert build_periodic_csr_cuda(pos, cell, (True, True, True), 10.0, dev) is None
 
 
 def _records(edges: Tensor, shifts: Tensor) -> NDArray[np.int64]:
@@ -44,3 +46,31 @@ def test_periodic_cuda_search_matches_vesin_with_unwrapped_coordinates(monkeypat
     assert result is not None
     assert torch.all(result[0][1, 1:] >= result[0][1, :-1])
     np.testing.assert_array_equal(_records(*result), _records(*expected))
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
+@pytest.mark.parametrize("cutoff", [2.5, 8.7])
+def test_d3_periodic_cuda_csr_matches_vesin(monkeypatch: pytest.MonkeyPatch, cutoff: float) -> None:
+    dev = torch.device("cuda")
+    if not cuda_ext_enabled(dev=dev):
+        pytest.skip("CUDA extensions unavailable")
+    lengths = np.array([33.0, 33.0, 27.0])
+    pos = np.indices((11, 11, 9), dtype=np.float64).reshape(3, -1).T[:1024] * 3
+    pos[::5] += 2 * lengths
+    cell = np.diag(lengths)
+    pbc = (True, True, True)
+    numbers = np.full(len(pos), 8, dtype=np.int64)
+    expected = build_edge_tensors(pos, cell, pbc, cutoff, torch.float32)
+    assert bool(expected[0].numel()) == (cutoff > 3.0)
+
+    monkeypatch.setenv("LAM4_CUDA_PERIODIC_NEIGHBORS", "1")
+    direct = build_periodic_csr_cuda(pos, cell, pbc, cutoff, dev)
+    assert direct is not None
+    rp, send, shift = d3_csr_periodic_list(numbers, pos, cell, pbc, cutoff, dev, skin=0)
+    for actual, expected_tensor in zip((rp, send, shift), direct, strict=True):
+        torch.testing.assert_close(actual, expected_tensor, rtol=0, atol=0)
+    assert rp.dtype == send.dtype == torch.int32 and shift.dtype == torch.float32
+    assert rp.shape == (len(pos) + 1,) and int(rp[0]) == 0 and int(rp[-1]) == len(send)
+    counts = rp[1:] - rp[:-1]
+    recv = torch.arange(len(pos), device=dev).repeat_interleave(counts, output_size=len(send))
+    np.testing.assert_array_equal(_records(torch.stack((send, recv)), shift), _records(*expected))

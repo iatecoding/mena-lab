@@ -20,10 +20,11 @@ _KERNEL = r"""
 
 __device__ int wrap_bin(int i, int n) { return i < 0 ? i + n : (i >= n ? i - n : i); }
 
-template<bool Fill>
+template<bool Fill, bool CSR = false>
 __global__ void periodic_edges_k(const double* __restrict__ pos, const int64_t* __restrict__ bins,
     const int64_t* __restrict__ order, const int64_t* __restrict__ boundaries, const int64_t* __restrict__ rows,
     int* __restrict__ counts, int64_t* __restrict__ edge_index, int* __restrict__ edge_shift,
+    int* __restrict__ send, float* __restrict__ image,
     long long edges, int n, int nx, int ny, int nz, double lx, double ly, double lz, double r2) {
     const int i = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     if (i >= n) return;
@@ -47,8 +48,13 @@ __global__ void periodic_edges_k(const double* __restrict__ pos, const int64_t* 
             const unsigned bits=__ballot_sync(0xffffffff,hit);
             if (Fill && hit) {
                 const auto index=rows[i]+count+__popc(bits & ((1u<<lane)-1u));
-                edge_index[index]=j; edge_index[edges+index]=i;
-                edge_shift[3*index]=sx; edge_shift[3*index+1]=sy; edge_shift[3*index+2]=sz;
+                if constexpr (CSR) {
+                    send[index]=j;
+                    image[3*index]=sx; image[3*index+1]=sy; image[3*index+2]=sz;
+                } else {
+                    edge_index[index]=j; edge_index[edges+index]=i;
+                    edge_shift[3*index]=sx; edge_shift[3*index+1]=sy; edge_shift[3*index+2]=sz;
+                }
             }
             count+=__popc(bits);
         }
@@ -64,7 +70,7 @@ torch::Tensor count_periodic_edges(torch::Tensor pos, torch::Tensor bins, torch:
     auto result=torch::empty({n},pos.options().dtype(torch::kInt32));
     periodic_edges_k<false><<<(n+3)/4,128,0,at::cuda::getCurrentCUDAStream()>>>(
         pos.data_ptr<double>(),bins.data_ptr<int64_t>(),order.data_ptr<int64_t>(),
-        boundaries.data_ptr<int64_t>(),nullptr,result.data_ptr<int>(),nullptr,nullptr,
+        boundaries.data_ptr<int64_t>(),nullptr,result.data_ptr<int>(),nullptr,nullptr,nullptr,nullptr,
         0,n,nx,ny,nz,lx,ly,lz,r2);
     C10_CUDA_KERNEL_LAUNCH_CHECK();
     return result;
@@ -80,9 +86,24 @@ std::vector<torch::Tensor> fill_periodic_edges(torch::Tensor pos, torch::Tensor 
     periodic_edges_k<true><<<(n+3)/4,128,0,at::cuda::getCurrentCUDAStream()>>>(
         pos.data_ptr<double>(),bins.data_ptr<int64_t>(),order.data_ptr<int64_t>(),
         boundaries.data_ptr<int64_t>(),rows.data_ptr<int64_t>(),nullptr,
-        edge_index.data_ptr<int64_t>(),shift.data_ptr<int>(),edges,n,nx,ny,nz,lx,ly,lz,r2);
+        edge_index.data_ptr<int64_t>(),shift.data_ptr<int>(),nullptr,nullptr,edges,n,nx,ny,nz,lx,ly,lz,r2);
     C10_CUDA_KERNEL_LAUNCH_CHECK();
     return {edge_index,shift};
+}
+
+std::vector<torch::Tensor> fill_periodic_csr(torch::Tensor pos, torch::Tensor bins,
+    torch::Tensor order, torch::Tensor boundaries, torch::Tensor rows,
+    int64_t edges, int64_t nx, int64_t ny, int64_t nz, double lx, double ly, double lz, double r2) {
+    const c10::cuda::CUDAGuard device_guard(pos.device());
+    int n=pos.size(0);
+    auto send=torch::empty({edges},pos.options().dtype(torch::kInt32));
+    auto image=torch::empty({edges,3},pos.options().dtype(torch::kFloat32));
+    periodic_edges_k<true,true><<<(n+3)/4,128,0,at::cuda::getCurrentCUDAStream()>>>(
+        pos.data_ptr<double>(),bins.data_ptr<int64_t>(),order.data_ptr<int64_t>(),
+        boundaries.data_ptr<int64_t>(),rows.data_ptr<int64_t>(),nullptr,nullptr,nullptr,
+        send.data_ptr<int>(),image.data_ptr<float>(),edges,n,nx,ny,nz,lx,ly,lz,r2);
+    C10_CUDA_KERNEL_LAUNCH_CHECK();
+    return {send,image};
 }
 """
 
@@ -90,6 +111,9 @@ _DECLARATIONS = """
 torch::Tensor count_periodic_edges(torch::Tensor pos, torch::Tensor bins, torch::Tensor order,
     torch::Tensor boundaries, int64_t nx, int64_t ny, int64_t nz, double lx, double ly, double lz, double r2);
 std::vector<torch::Tensor> fill_periodic_edges(torch::Tensor pos, torch::Tensor bins,
+    torch::Tensor order, torch::Tensor boundaries, torch::Tensor rows, int64_t edges,
+    int64_t nx, int64_t ny, int64_t nz, double lx, double ly, double lz, double r2);
+std::vector<torch::Tensor> fill_periodic_csr(torch::Tensor pos, torch::Tensor bins,
     torch::Tensor order, torch::Tensor boundaries, torch::Tensor rows, int64_t edges,
     int64_t nx, int64_t ny, int64_t nz, double lx, double ly, double lz, double r2);
 """
@@ -108,11 +132,44 @@ def build_periodic_edges_cuda(
     This opt-in route is for orthorhombic cells with at least three bins per
     periodic axis. Each pair can have at most one image within the cutoff.
     """
+    if dtype not in (torch.float32, torch.float64):
+        return None
+    result = _search_periodic_neighbors(positions, cell, pbc, cutoff, device, csr=False)
+    if result is None:
+        return None
+    _, edge_index, shift = result
+    return edge_index, shift.to(dtype=dtype)
+
+
+def build_periodic_csr_cuda(
+    positions: np.ndarray,
+    cell: np.ndarray | None,
+    pbc: tuple[bool, bool, bool],
+    cutoff: float,
+    device: torch.device,
+) -> tuple[Tensor, Tensor, Tensor] | None:
+    """Build int32 CSR offsets and senders with float32 image shifts, or defer to Vesin."""
+    result = _search_periodic_neighbors(positions, cell, pbc, cutoff, device, csr=True)
+    if result is None:
+        return None
+    rows, send, shift = result
+    return rows.to(torch.int32), send, shift
+
+
+def _search_periodic_neighbors(
+    positions: np.ndarray,
+    cell: np.ndarray | None,
+    pbc: tuple[bool, bool, bool],
+    cutoff: float,
+    device: torch.device,
+    *,
+    csr: bool,
+) -> tuple[Tensor, Tensor, Tensor] | None:
     if os.environ.get('LAM4_CUDA_PERIODIC_NEIGHBORS') != '1' or device.type != 'cuda':
         return None
     if cell is None or not all(pbc) or not 1024 <= len(positions) <= 100_000:
         return None
-    if cutoff <= 0 or not math.isfinite(cutoff) or dtype not in (torch.float32, torch.float64):
+    if cutoff <= 0 or not math.isfinite(cutoff):
         return None
     lengths = np.diag(cell)
     if not np.isfinite(lengths).all() or not np.array_equal(cell, np.diag(lengths)):
@@ -131,7 +188,7 @@ def build_periodic_edges_cuda(
     name = 'lam4_cuda_periodic_neighbors'
     if not cuda_ext_enabled(dev=device, ext_name=name):
         return None
-    ext = load_cuda_ext(name, _DECLARATIONS, _KERNEL, ['count_periodic_edges', 'fill_periodic_edges'])
+    ext = load_cuda_ext(name, _DECLARATIONS, _KERNEL, ['count_periodic_edges', 'fill_periodic_edges', 'fill_periodic_csr'])
     if ext is None:
         return None
 
@@ -152,5 +209,6 @@ def build_periodic_edges_cuda(
     # CSR consumers use 32-bit edge offsets. Do not allocate an unbounded GPU list.
     if edges > 50_000_000:
         return None
-    ei, shift = ext.fill_periodic_edges(pos, bins, order, boundaries, rows, edges, *geometry)
-    return ei, shift.to(dtype=dtype)
+    fill = ext.fill_periodic_csr if csr else ext.fill_periodic_edges
+    indices, shift = fill(pos, bins, order, boundaries, rows, edges, *geometry)
+    return rows, indices, shift
