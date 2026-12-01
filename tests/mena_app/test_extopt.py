@@ -620,11 +620,15 @@ def test_cli_run_end_to_end_with_mock_orca(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     mock_orca.chmod(mock_orca.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    orca_cmd = mock_orca
+    if os.name == "nt":  # Windows cannot execute a .py file directly (WinError 193); real ORCA is orca.exe
+        orca_cmd = tmp_path / "mock_orca.cmd"
+        orca_cmd.write_text(f'@"{sys.executable}" "{mock_orca}" %*\r\n', encoding="utf-8")
 
     rc = _parse_and_run_extopt_cli([
         "run",
         str(job_inp),
-        "--orca-cmd", str(mock_orca),
+        "--orca-cmd", str(orca_cmd),
         "--extra-args", "--mock-flag 42",
     ])
     assert rc == 0
@@ -652,7 +656,11 @@ def test_cli_run_end_to_end_with_mock_orca(tmp_path, monkeypatch):
     fail_orca = tmp_path / "fail_orca.py"
     fail_orca.write_text(f"#!{sys.executable}\nimport sys\nsys.exit(7)\n", encoding="utf-8")
     fail_orca.chmod(fail_orca.stat().st_mode | stat.S_IXUSR)
-    rc_fail = _parse_and_run_extopt_cli(["run", str(job_inp), "--orca-cmd", str(fail_orca), "--no-compile"])
+    fail_cmd = fail_orca
+    if os.name == "nt":
+        fail_cmd = tmp_path / "fail_orca.cmd"
+        fail_cmd.write_text(f'@"{sys.executable}" "{fail_orca}" %*\r\n', encoding="utf-8")
+    rc_fail = _parse_and_run_extopt_cli(["run", str(job_inp), "--orca-cmd", str(fail_cmd), "--no-compile"])
     assert rc_fail == 7
 
 
