@@ -1,4 +1,4 @@
-"""CUDA neighbor search for large axis-aligned periodic boxes (LAM4_CUDA_PERIODIC_NEIGHBORS=0 disables)."""
+"""Cell-list CUDA neighbor search for fully periodic boxes and open systems."""
 
 import math
 import os
@@ -50,9 +50,8 @@ def build_periodic_edges_cuda(
 ) -> tuple[Tensor, Tensor] | None:
     """Build receiver-sorted full edges and lattice shifts, or defer to Vesin.
 
-    Applies to orthorhombic cells with at least three bins per periodic axis
-    (each pair has at most one image within the cutoff). Disable with
-    `LAM4_CUDA_PERIODIC_NEIGHBORS=0`.
+    Uses the physical cell for fully periodic inputs and zero image shifts
+    for open inputs when LAM4_CUDA_OPEN_NEIGHBORS is enabled.
     """
     if dtype not in (torch.float32, torch.float64):
         return None
@@ -95,15 +94,25 @@ def _search_periodic_neighbors(
     *,
     csr: bool,
 ) -> tuple[Tensor, Tensor, Tensor] | None:
-    if device.type != "cuda" or not _periodic_cuda_enabled():
-        return None
-    if cell is None or not all(pbc) or not 1024 <= len(positions) <= 100_000:
+    if device.type != "cuda" or not 1024 <= len(positions) <= 100_000:
         return None
     if cutoff <= 0 or not math.isfinite(cutoff):
         return None
-    lengths = np.diag(cell)
-    if not np.isfinite(lengths).all() or not np.array_equal(cell, np.diag(lengths)):
-        return None
+
+    if any(pbc):
+        if not all(pbc) or not _periodic_cuda_enabled() or cell is None:
+            return None
+        lengths = np.diag(cell)
+        if not np.array_equal(cell, np.diag(lengths)):
+            return None
+    else:
+        if os.environ.get("LAM4_CUDA_OPEN_NEIGHBORS", "").strip().lower() not in ("1", "on", "true", "yes"):
+            return None
+        # Leave a gap wider than the cutoff between the atoms and every translated copy.
+        with np.errstate(over="ignore", invalid="ignore"):
+            extent = np.ptp(np.asarray(positions, dtype=np.float64), axis=0)
+            lengths = np.maximum(extent + 2 * cutoff, 3 * cutoff)
+
     grid = _grid_dims(lengths, cutoff)
     if grid is None or not np.isfinite(positions).all():
         return None
@@ -112,6 +121,8 @@ def _search_periodic_neighbors(
     centered, _ = center_positions_f64(positions)
     # Bound the image shifts to small integers exactly representable in FP32.
     if not (np.abs(centered) <= lengths * 16384).all():
+        return None
+    if not torch.cuda.is_available():
         return None
     with torch.cuda.device(device):
         if capturing() or not cuda_ext_enabled(dev=device):
