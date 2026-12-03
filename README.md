@@ -39,8 +39,11 @@ Requires Python 3.10 or newer. On an NVIDIA GPU, install the CUDA build of [PyTo
 
 On NVIDIA GPUs with a CUDA compiler, GPU neighbor-list construction is enabled automatically for fully periodic,
 axis-aligned boxes with 1,024–100,000 atoms and each box length at least three times the search cutoff (including
-the neighbor skin). Unsupported inputs or failed GPU allocations fall back cleanly to Vesin; set
-`LAM4_CUDA_PERIODIC_NEIGHBORS=0` to force Vesin.
+the neighbor skin). Set `LAM4_CUDA_PERIODIC_NEIGHBORS=0` to use Vesin for these boxes.
+
+For non-periodic systems in the same atom-count range, set `LAM4_CUDA_OPEN_NEIGHBORS=1` to use the GPU for
+local and D3 neighbor lists. Both modes share one extension, built on first use and cached.
+Unsupported geometries and failed GPU allocations fall back to Vesin.
 
 ## Quick start
 

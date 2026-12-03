@@ -84,19 +84,7 @@ def d3_csr_list(
                 return rp, send_i32
             except Exception:  # noqa: BLE001
                 pass
-    if build is None and device.type == "cuda":
-        td3 = _get_triton_d3()
-        if td3 is not None and getattr(td3, "has_triton_d3", lambda *a: False)(device):
-            from lam4.calc.physics import cached_vesin_nl
-
-            i_raw, j_raw = cached_vesin_nl(float(r_cut) + SKIN).compute(
-                points=center_positions_f64(pos_np)[0], box=np.zeros((3, 3)), periodic=(False, False, False), quantities="ij"
-            )
-            rp, send_i32 = td3.triton_build_csr_i32(*_pack_ij_i32(i_raw, j_raw, device), n)
-            _CACHE.clear()
-            _CACHE.update(n=n, device=device, r_cut=r_cut, z=z_np.copy(), pos0=pos_np.copy(), rp=rp, send=send_i32)
-            return rp, send_i32
-    if build is None and device.type == "cpu":
+    if build is None and device.type in ("cpu", "cuda"):
         rp, send_i32, _ = _build_raw_d3_csr(n, pos_np, None, (False, False, False), float(r_cut) + SKIN, device)
         _CACHE.clear()
         _CACHE.update(n=n, device=device, r_cut=r_cut, z=z_np.copy(), pos0=pos_np.copy(), rp=rp, send=send_i32)
@@ -123,10 +111,11 @@ def _build_raw_d3_csr(
     p_t = (bool(pbc_flags[0]), bool(pbc_flags[1]), bool(pbc_flags[2]))
     pbc_any = any(p_t)
     c_np = np.zeros((3, 3), dtype=np.float64) if cell_np is None else np.asarray(cell_np, dtype=np.float64)
-    if device.type == "cuda" and pbc_any:
+    if device.type == "cuda":
         csr = build_periodic_csr_cuda(pos_np, c_np, p_t, r_list, device)
         if csr is not None:
-            return csr
+            rows, send, shifts = csr
+            return rows, send, shifts if pbc_any else None
     if device.type == "cpu":
         from lam4.calc.physics import cached_vesin_nl
 

@@ -1,6 +1,7 @@
 """Shared cached NVRTC / nvcc inline extension loader for strict-IEEE FP32 CUDA kernels."""
 from __future__ import annotations
 
+from functools import partial
 import hashlib
 import os
 from pathlib import Path
@@ -8,7 +9,8 @@ import shutil
 import sys
 import tempfile
 import threading
-from typing import Any, Callable
+from types import ModuleType
+from typing import Any, Callable, NamedTuple
 import warnings
 
 import torch
@@ -120,8 +122,37 @@ def _build_root() -> Path:
         return fb
 
 
+class _SourceFiles(NamedTuple):
+    sources: tuple[Path, ...]
+    headers: tuple[Path, ...]
+
+
+def load_cuda_ext_files(name: str, sources: tuple[Path, ...], *, headers: tuple[Path, ...] = ()) -> ModuleType | None:
+    """Load a CUDA extension with its own Python bindings and include its local headers in the build key.
+
+    Parameters
+    ----------
+    name : str
+        Process-local extension name. Use a distinct name for each target architecture.
+    sources : tuple of Path
+        C++ and CUDA translation units installed with the package.
+    headers : tuple of Path, optional
+        Additional package headers used by those translation units.
+
+    Returns
+    -------
+    ModuleType or None
+        Compiled Python module, or None if the extension could not be loaded.
+    """
+    return _load_cuda_ext(name, _SourceFiles(sources, headers))
+
+
 def load_cuda_ext(name: str, cpp_sources: str, cuda_sources: str, functions: list[str]) -> Any | None:
     """Compile (once, cached by source SHA256 + CUDA arch) a strict-FP32 PyTorch CUDA extension, or None on failure."""
+    return _load_cuda_ext(name, (cpp_sources, cuda_sources, functions))
+
+
+def _load_cuda_ext(name: str, sources: _SourceFiles | tuple[str, str, list[str]]) -> ModuleType | None:
     if name in _EXT_CACHE:
         return _EXT_CACHE[name]
     if name in _EXT_FAILED:
@@ -132,11 +163,20 @@ def load_cuda_ext(name: str, cpp_sources: str, cuda_sources: str, functions: lis
         if name in _EXT_FAILED:
             return None
         try:
-            from torch.utils.cpp_extension import load_inline
+            from torch.utils.cpp_extension import load, load_inline
 
             cc = torch.cuda.get_device_capability() if torch.cuda.is_available() else (8, 0)
             arch = f"sm_{cc[0]}{cc[1]}"
-            h = hashlib.sha256(f"{torch.__version__}|{arch}|{cpp_sources}|{cuda_sources}".encode("utf-8")).hexdigest()[:12]
+            if isinstance(sources, _SourceFiles):
+                files = (*sources.sources, *sources.headers)
+                source_key = "|".join(f"{p.name}:{hashlib.sha256(p.read_bytes()).hexdigest()}" for p in files)
+                build = partial(load, sources=[str(p) for p in sources.sources])
+            else:
+                cpp, cu, functions = sources
+                source_key = f"{cpp}|{cu}"
+                build = partial(load_inline, cpp_sources=cpp, cuda_sources=cu, functions=functions)
+
+            h = hashlib.sha256(f"{torch.__version__}|{arch}|{source_key}".encode("utf-8")).hexdigest()[:12]
             mod_name = f"{name}_{arch}_{h}"
             build_dir = _build_root() / mod_name
             build_dir.mkdir(parents=True, exist_ok=True)
@@ -147,11 +187,8 @@ def load_cuda_ext(name: str, cpp_sources: str, cuda_sources: str, functions: lis
                 f"-gencode=arch=compute_{cc[0]}{cc[1]},code={arch}",
             ]
             cpp_flags = ["/O2"] if sys.platform == "win32" else ["-O3"]
-            ext = load_inline(
+            ext = build(
                 name=mod_name,
-                cpp_sources=cpp_sources,
-                cuda_sources=cuda_sources,
-                functions=functions,
                 build_directory=str(build_dir),
                 extra_cflags=cpp_flags,
                 extra_cuda_cflags=cuda_flags,

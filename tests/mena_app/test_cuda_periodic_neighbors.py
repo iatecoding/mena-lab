@@ -34,6 +34,7 @@ def test_periodic_cuda_grid_dims_safety_margin() -> None:
 
 def test_periodic_cuda_search_declines_ineligible_geometry(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("LAM4_CUDA_PERIODIC_NEIGHBORS", raising=False)
+    monkeypatch.setenv("LAM4_CUDA_OPEN_NEIGHBORS", "1")
     pos = np.zeros((1024, 3))
     cell = np.diag([36.0, 38.0, 40.0])
     dev = torch.device("cuda")
@@ -149,3 +150,42 @@ def test_periodic_cuda_cutoff_across_cell_boundary(monkeypatch: pytest.MonkeyPat
     np.testing.assert_array_equal(
         _csr_records(*d3_csr_periodic_list(numbers, pos, cell, pbc, 4.0, dev, skin=0)), expected
     )
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
+def test_open_cuda_local_and_d3_lists_match_vesin(monkeypatch: pytest.MonkeyPatch) -> None:
+    dev = torch.device("cuda")
+    if not cuda_ext_enabled(dev=dev):
+        pytest.skip("CUDA extensions unavailable")
+
+    pos = np.indices((32, 32), dtype=np.float64).reshape(2, -1).T * 3
+    pos = np.column_stack((pos, np.zeros(len(pos))))
+    eps = 2.0 ** -20
+    pos[:7] = [
+        [0, 2, 0], [4 - eps, 2, 0], [0, 8, 0], [4, 8, 0],
+        [0, 14, 0], [4 + eps, 14, 0], [12, 2, 0],
+    ]
+    pos += 2.0 ** 20
+    pbc = (False, False, False)
+    cell = np.eye(3) * 12  # Would make atoms 0 and 6 periodic images.
+    rc = 4.0
+    expected = _records(*build_edge_tensors(pos, cell, pbc, rc, torch.float64))
+    pairs = set(map(tuple, expected[:, :2]))
+    assert (0, 1) in pairs and pairs.isdisjoint({(2, 3), (4, 5), (0, 6)})
+
+    monkeypatch.delenv("LAM4_CUDA_OPEN_NEIGHBORS", raising=False)
+    assert build_periodic_edges_cuda(pos, cell, pbc, rc, torch.float64, dev) is None
+    monkeypatch.setenv("LAM4_CUDA_PERIODIC_NEIGHBORS", "0")
+    monkeypatch.setenv("LAM4_CUDA_OPEN_NEIGHBORS", "1")
+    edges = build_periodic_edges_cuda(pos, cell, pbc, rc, torch.float64, dev)
+    assert edges is not None and not torch.any(edges[1])
+    assert edges[1].dtype == torch.float64
+    np.testing.assert_array_equal(_records(*edges), expected)
+
+    direct = build_periodic_csr_cuda(pos, None, pbc, rc, dev)
+    assert direct is not None and not torch.any(direct[2])
+    np.testing.assert_array_equal(_csr_records(*direct), expected)
+    z = np.full(len(pos), 8, dtype=np.int64)
+    rp, send = d3_nl_cache.d3_csr_list(z, pos, rc - d3_nl_cache.SKIN, dev)
+    assert rp.dtype == send.dtype == torch.int32
+    np.testing.assert_array_equal(_csr_records(rp, send, send.new_zeros((len(send), 3))), expected)
